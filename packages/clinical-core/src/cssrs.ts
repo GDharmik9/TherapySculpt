@@ -1,5 +1,5 @@
 import type { CareTier } from './crisis.js';
-import { EMERGENCY_ROUTES } from './crisis.js';
+import { RegionCode, DEFAULT_REGION, getEmergencyRoutes } from './crisis.js';
 
 /** A deliberately small safety screen, not the full C-SSRS assessment. */
 export interface CssrsSubsetInput {
@@ -17,12 +17,15 @@ export interface CssrsSubsetResult {
   careTier: CareTier;
   navigationLocked: boolean;
   generativeAILocked: boolean;
-  emergencyRoutes: typeof EMERGENCY_ROUTES;
+  emergencyRoutes: readonly import('./crisis.js').EmergencyRoute[];
   dispatchSlaMinutes: 15;
   nonDiagnostic: { means: string; doesNotMean: string };
 }
 
-export function screenCssrsSubset(input: CssrsSubsetInput): CssrsSubsetResult {
+export function screenCssrsSubset(
+  input: CssrsSubsetInput,
+  regionCode: RegionCode = DEFAULT_REGION
+): CssrsSubsetResult {
   const positiveSignals = [
     input.wishToBeDead ? 'WISH_TO_BE_DEAD' : undefined,
     input.suicidalThoughts ? 'SUICIDAL_THOUGHTS' : undefined,
@@ -38,7 +41,7 @@ export function screenCssrsSubset(input: CssrsSubsetInput): CssrsSubsetResult {
     careTier: criticalFlag ? 'TIER_4' : 'TIER_1',
     navigationLocked: criticalFlag,
     generativeAILocked: criticalFlag,
-    emergencyRoutes: criticalFlag ? EMERGENCY_ROUTES : [],
+    emergencyRoutes: criticalFlag ? getEmergencyRoutes(regionCode) : [],
     dispatchSlaMinutes: 15,
     nonDiagnostic: {
       means: 'A small safety-screen signal that warrants human review and immediate support when positive.',
