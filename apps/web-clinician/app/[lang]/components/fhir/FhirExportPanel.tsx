@@ -32,7 +32,7 @@ export default function FhirExportPanel({ healthspan }: { healthspan: Healthspan
 
   return (
     <section style={{ marginTop: 32, border: '1px solid #2563eb', borderRadius: 12, padding: 20, background: '#f8fafc' }}>
-      <h2 style={{ marginTop: 0, color: '#1e3a8a' }}>HL7 FHIR R4 Bundle Export / تصدير حزمة FHIR R4</h2>
+      <h2 style={{ marginTop: 0, color: '#1e3a8a' }}>HL7 FHIR R4 Bundle Export</h2>
       <p style={{ fontSize: 14, color: '#64748b' }}>
         Generate a consent-gated document bundle from this assessment for EMR/HIE review. No external dispatch is performed.
       </p>

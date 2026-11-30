@@ -41,4 +41,10 @@ pnpm-debug.log*
 
 # OS artifacts
 .DS_Store
+# Local documentation, logs, and archived verification artifacts
+docs
+*.md
+*.log
+!apps/mobile-patient/dist-web
+
 Thumbs.db

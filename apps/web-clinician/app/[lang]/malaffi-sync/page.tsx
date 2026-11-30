@@ -26,7 +26,7 @@ export default function MalaffiSync() {
 
   return (
     <main style={{ padding: 24 }}>
-      <h1>Malaffi HIE Preview / مستكشف Malaffi HIE</h1>
+      <h1>Malaffi HIE Preview</h1>
       <p style={{ color: '#64748b' }}>FHIR R4 Bundle for HIE integration</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24 }}>

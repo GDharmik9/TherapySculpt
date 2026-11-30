@@ -26,6 +26,12 @@ The API is intentionally minimal and uses deterministic `@therapy-sculpt/clinica
 - `apps/*`: patient, clinician, admin, mobile, and API entrypoints.
 - `services/*`: queue worker entrypoints with documented responsibilities.
 
+## Demo and deployment
+
+- **Local demo:** see [the jury demo guide](docs/jury-demo-guide.md) for seeded data, portal URLs, and the six-step walkthrough.
+- **Docker/Azure preparation:** see [the demo deployment guide](docs/setup/demo-deployment.md). The Patient app packages the Expo web companion at `/mobile/`.
+- **Corporate website:** `/en/corporate` on the Patient portal.
+
 ## Clinical safety shape
 
 PHQ-9 Question 9 above zero or a bilingual acute-crisis pattern forces `TIER_4`, `criticalFlag: true`, disables general navigation/AI, exposes UAE emergency routes and Safety Plan Step 6, and creates a 15-minute triage-dispatch responsibility. This scaffold does not replace human clinical judgment or emergency services.

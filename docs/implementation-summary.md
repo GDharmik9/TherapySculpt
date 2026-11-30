@@ -205,7 +205,7 @@ The `docs/` directory is organized as follows:
 - `docs/security/`: compliance posture and threat model.
 - `docs/operations/`: runbooks and observability guidance.
 - `docs/decisions/`: ADRs for deterministic clinical logic, UAE localization, and employer firewall.
-- `docs/requirements/`: traceability and coverage matrices against `initial_details.md`.
+- `docs/requirements/`: traceability and coverage matrices against archived `initial_details.md`.
 - `docs/not-using/`: deliberately deferred capabilities.
 - `docs/archive/`: rules for retaining superseded material.
 - `docs/implementation-summary.md`: this consolidated summary.
@@ -284,8 +284,8 @@ Before adding production integrations:
 ### Archive
 | File | Reason |
 |------|--------|
-| `docs/phase1.md` → `docs/archive/` | Superseded by BUILD 2036 |
-| `docs/Phase_details.md` → `docs/archive/` | Superseded by BUILD 2036 |
+| `docs/phase1.md` → `docs/archive/historical-planning/` | Superseded by BUILD 2036 |
+| `docs/Phase_details.md` → `docs/archive/historical-planning/` | Superseded by BUILD 2036 |
 
 ### BUILD 2036 Architecture
 | Module | Status |

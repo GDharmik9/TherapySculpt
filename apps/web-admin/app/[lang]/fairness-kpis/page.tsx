@@ -34,7 +34,7 @@ function ParityGroup({ title, rows }: { title: string; rows: { label: string; va
 export default function FairnessKpis() {
   return (
     <main style={{ padding: 24 }}>
-      <h1>Health Equity & Conversion Dashboard / لوحة الإنصاف والتحويل</h1>
+      <h1>Health Equity & Conversion Dashboard</h1>
       <p style={{ color: '#64748b' }}>Screening conversion, response-time, firewall, and demographic-parity views.</p>
       <p role="note" style={{ padding: 12, background: '#fffbeb', color: '#92400e', borderRadius: 8 }}>
         Synthetic evaluator metrics only. These values are not measured population outcomes and do not establish algorithmic fairness or DECIDE-AI compliance.

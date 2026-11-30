@@ -1,27 +1,31 @@
 # TherapySculpt documentation
 
-TherapySculpt is a challenge/demo scaffold for UAE-localized stepped-care mental-wellbeing support. These docs describe the current additive implementation, its safety boundaries, and items intentionally deferred. They do not certify clinical, legal, security, or deployment readiness.
+TherapySculpt is a challenge/demo preventive-care and stepped-care platform. These documents describe the current implementation, evaluation workflow, safety boundaries, and deferred production integrations. They are not clinical, legal, security, or deployment certification.
 
-## Map
+## Start here
 
-- `architecture/`: system shape and design constraints
-- `frontend/`, `backend/`, `data/`: implementation guidance
-- `setup/`: local setup and environment reference
-- `cloud/`: UAE deployment planning and checklist
-- `security/`: compliance posture and threat model
-- `operations/`: runbooks and observability
-- `decisions/`: architecture decision records
-- `requirements/`: traceability from `initial_details.md`
-- `implementation-summary.md`: consolidated record of completed work, boundaries, and validation
-- `phase1.md`: detailed interactive client-experience requirements
-- `Phase_details.md`: multi-phase execution roadmap from interactive UX through demo packaging
-- `not-using/`: deliberately deferred capabilities
-- `archive/`: how superseded material is retained
+- **[Jury demo guide](jury-demo-guide.md):** live portal URLs, corporate website, 100-user dataset, mobile preview, and six-step demonstration.
+- **[Implementation summary](implementation-summary.md):** consolidated implementation history, architecture, limitations, and verification evidence.
+- **[Local development](setup/local-development.md):** workspace setup and development commands.
+- **[Demo deployment guide](setup/demo-deployment.md):** Docker preview, Azure Container Apps preparation, environment configuration, and production boundaries.
 
-## Next implementation cycle
+## Current documentation
 
-The next planned cycle is **Phase 1: Interactive Client Experiences**. Its detailed requirements are in `phase1.md`, and its cross-phase sequencing is in `Phase_details.md`.
+| Area | Purpose |
+|---|---|
+| `architecture/` | System design and design constraints |
+| `frontend/`, `backend/`, `data/` | Implementation guidance |
+| `setup/` | Local setup and environment reference |
+| `cloud/` | UAE deployment planning and checklist |
+| `security/` | Compliance posture and threat model |
+| `operations/` | Runbooks and observability |
+| `decisions/` | Architecture decision records |
+| `requirements/` | Coverage and historical-requirement traceability |
+| `not-using/` | Deliberately deferred capabilities |
+| `archive/` | Historical planning, superseded documents, and generated artifacts |
 
-The default entry point is the patient interactive screener and Gate 2 crisis-lock flow in `apps/web-patient`. The clinician triage queue and 15-minute SLA timer are the alternate first entry point. Whichever entry point is selected must follow: **inspect -> plan -> additive change -> test -> docs -> review**.
+## Archive policy
 
-Keep unused or superseded material aside; do not remove it without explicit approval.
+Superseded material is retained rather than deleted. Historical mission prompts, planning notes, and phase instructions are in [`archive/historical-planning/`](archive/historical-planning/); they are historical context, not current requirements or completion evidence. See [`archive/README.md`](archive/README.md) for provenance.
+
+For the current jury demo, begin at **http://localhost:3000/en/corporate** or follow the [jury demo guide](jury-demo-guide.md).

@@ -5,7 +5,13 @@ import { assertClinicalDataAccess, screeningSubmissionSchema } from '@therapy-sc
 import { registerDemoRoutes } from './demo-routes.js';
 
 const app = Fastify({ logger: true });
-await app.register(cors, { origin: false });
+const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()).filter(Boolean);
+await app.register(cors, {
+  origin: allowedOrigins?.length ? allowedOrigins : true,
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'x-role', 'x-region'],
+});
+
 app.get('/health', async () => ({ status: 'ok', region: process.env.DEFAULT_REGION ?? 'IN', service: 'api-server' }));
 registerDemoRoutes(app);
 app.addHook('preHandler', async (request, reply) => { const role = String(request.headers['x-role'] ?? 'PATIENT') as Parameters<typeof assertClinicalDataAccess>[0]; try { assertClinicalDataAccess(role); } catch { return reply.code(403).send({ error: 'Clinical data access denied for employer, HR, or insurer roles.' }); } });

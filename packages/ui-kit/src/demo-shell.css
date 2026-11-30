@@ -33,6 +33,22 @@ a.demo-card:hover { transform: translateY(-2px); border-color: #2563eb; }
 .demo-story { max-width: 850px; line-height: 1.8; color: #526078; }
 .demo-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .demo-nav a { color: #1d4ed8; text-decoration: none; font-weight: 650; }
+.app-header { min-height: 76px; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #fff; }
+.app-brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.app-brand strong { display: block; font-size: 1.25rem; letter-spacing: .01em; }
+.app-brand small { display: block; color: #dbeafe; font-size: .8rem; margin-top: 3px; }
+.app-brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.45); border-radius: 12px; background: rgba(255,255,255,.14); font-weight: 900; font-size: 1.05rem; }
+.app-header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.app-corporate-link { color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; padding: 9px 13px; text-decoration: none; font-size: .85rem; font-weight: 700; }
+.app-corporate-link:hover { background: rgba(255,255,255,.14); }
+@media (max-width: 640px) {
+  .app-header { padding: 12px 14px; align-items: flex-start; }
+  .app-brand strong { font-size: 1.05rem; }
+  .app-brand small { font-size: .7rem; }
+  .app-brand-mark { width: 36px; height: 36px; }
+  .app-corporate-link { padding: 7px 9px; font-size: .72rem; }
+}
+
 @media (max-width: 640px) {
   .demo-page { padding: 20px 14px 40px; }
   .demo-hero { border-radius: 18px; padding: 24px 20px; }

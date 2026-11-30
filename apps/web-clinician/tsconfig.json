@@ -2,6 +2,11 @@
   "extends": "../../packages/config/typescript/base.json",
   "compilerOptions": {
     "jsx": "preserve",
+    "types": ["node", "react", "react-dom"],
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react-dom": ["./node_modules/@types/react-dom"]
+    },
     "plugins": [
       {
         "name": "next"

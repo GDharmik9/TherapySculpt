@@ -12,22 +12,27 @@ interface ConsentTier {
   revokedAt?: string;
 }
 
+const defaultConsent: ConsentTier[] = [
+  { tier: 'A', title: 'Tier A: Self-Reflection Only', description: 'Local baseline tracking for personal insight. No data is shared with clinicians or employers.', isRevoked: false },
+  { tier: 'B', title: 'Tier B: Tele-Mental Health', description: 'Shared with licensed clinicians for remote consultations. Never exposed to employers or insurers.', isRevoked: false },
+  { tier: 'C', title: 'Tier C: Primary Care HIE', description: 'FHIR R4 Bundle sync to Malaffi for family GPs. Revocable at any time.', isRevoked: false },
+];
+
 export default function Consent() {
-  const [consent, setConsent] = useState<ConsentTier[]>([
-    { tier: 'A', title: 'Tier A: Self-Reflection Only / طبقة أ: التأمل الذاتي فقط', description: 'Local baseline tracking for personal insight. No data is shared with clinicians or employers.', isRevoked: false },
-    { tier: 'B', title: 'Tier B: Tele-Mental Health / طبقة ب: الصحة العقلية عن بعد', description: 'Shared with licensed clinicians for remote consultations. Never exposed to employers or insurers.', isRevoked: false },
-    { tier: 'C', title: 'Tier C: Primary Care HIE / طبقة ج: شبكات المعلومات الصحية الأولية', description: 'FHIR R4 Bundle sync to Malaffi for family GPs. Revocable at any time.', isRevoked: false },
-  ]);
+  const [consent, setConsent] = useState<ConsentTier[]>(defaultConsent);
 
   useEffect(() => {
-    // Simulate loading from localStorage
-    const saved = localStorage.getItem('consent');
-    if (saved) {
-      try {
-        setConsent(JSON.parse(saved));
-      } catch {
-        // Ignore parse errors
+    // Keep current consent states while replacing legacy bilingual labels.
+    try {
+      const saved = JSON.parse(localStorage.getItem('consent') ?? 'null') as ConsentTier[] | null;
+      if (Array.isArray(saved)) {
+        setConsent(defaultConsent.map((defaultTier) => {
+          const savedTier = saved.find((tier) => tier.tier === defaultTier.tier);
+          return { ...defaultTier, isRevoked: savedTier?.isRevoked ?? false, revokedAt: savedTier?.revokedAt };
+        }));
       }
+    } catch {
+      // Ignore malformed local demo state and retain English defaults.
     }
   }, []);
 
@@ -44,14 +49,14 @@ export default function Consent() {
 
   return (
     <main style={{ maxWidth: 800, margin: '0 auto', padding: 24 }}>
-      <h1>Consent Management Center / مركز إدارة الموافقة</h1>
+      <h1>Consent Management Center</h1>
       <p style={{ color: '#64748b' }}>
         Control who can access your clinical data. Your privacy is protected by UAE law (Federal Law 2/2019).
       </p>
 
       {/* Employer Firewall Badge */}
       <div style={{ marginTop: 24, padding: 16, background: '#10b981', borderRadius: 8, color: '#fff' }}>
-        <strong>Employer & HR Firewall Active / جدار الحماية لصاحب العمل والموارد البشرية نشط</strong>
+        <strong>Employer & HR Firewall Active</strong>
         <p style={{ margin: '8px 0 0', opacity: 0.9 }}>
           Your employer or commercial insurer is blocked from individual clinical records by the API role firewall. Demo consent is stored only in this browser.
         </p>
@@ -82,7 +87,7 @@ export default function Consent() {
                   cursor: 'pointer'
                 }}
               >
-                {tier.isRevoked ? 'Enable / تفعيل' : 'Revoke / إلغاء'}
+                {tier.isRevoked ? 'Enable' : 'Revoke'}
               </button>
             </div>
             <p style={{ marginTop: 12, color: '#475569', lineHeight: 1.6 }}>
@@ -90,7 +95,7 @@ export default function Consent() {
             </p>
             {tier.isRevoked && (
               <p style={{ marginTop: 8, color: '#b91c1c', fontSize: 14 }}>
-                <strong>Revoked at / تم الإلغاء في:</strong> {tier.revokedAt}
+                <strong>Revoked at:</strong> {tier.revokedAt}
               </p>
             )}
           </div>
@@ -114,7 +119,7 @@ export default function Consent() {
             cursor: 'pointer'
           }}
         >
-          Copy Consent State / نسخ حالة الموافقة
+          Copy Consent State
         </button>
         <button
           onClick={() => {
@@ -131,7 +136,7 @@ export default function Consent() {
             cursor: 'pointer'
           }}
         >
-          Revoke All / إلغاء الكل
+          Revoke All
         </button>
       </div>
     </main>

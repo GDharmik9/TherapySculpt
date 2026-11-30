@@ -1,4 +1,6 @@
-# `initial_details.md` traceability
+# Initial-details traceability
+
+The original `initial_details.md` is preserved at [`../archive/historical-planning/initial_details.md`](../archive/historical-planning/initial_details.md). This matrix maps its requirements to the current implementation.
 
 | Pillar/feature | Current location | Status |
 |---|---|---|

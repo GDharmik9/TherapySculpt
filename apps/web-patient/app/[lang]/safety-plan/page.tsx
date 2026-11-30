@@ -3,7 +3,7 @@
 export default function SafetyPlan() {
   return (
     <main style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h1>Stanley-Brown Safety Plan / خطة الأمان</h1>
+      <h1>Stanley-Brown Safety Plan</h1>
       <p style={{ color: '#64748b', marginBottom: 24 }}>
         Keep this plan available offline. If there is immediate danger, call UAE emergency services: 999.
       </p>
@@ -12,7 +12,7 @@ export default function SafetyPlan() {
         {/* Step 1: Warning Signs */}
         <details style={{ padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', background: '#fff' }}>
           <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#1e3a8a' }}>
-            1. Personalized Warning Signs / علامات التنبيه الشخصية
+            1. Personalized Warning Signs
           </summary>
           <p style={{ marginTop: 12, color: '#475569' }}>
             <strong>Thoughts:</strong> Write specific thoughts that signal distress
@@ -27,7 +27,7 @@ export default function SafetyPlan() {
         {/* Step 2: Coping Strategies */}
         <details style={{ padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', background: '#fff' }}>
           <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#1e3a8a' }}>
-            2. Internal Coping Strategies / استراتيجيات التأقلم الداخلي
+            2. Internal Coping Strategies
           </summary>
           <p style={{ marginTop: 12, color: '#475569' }}>
             Breathing exercises, grounding techniques, and self-soothing methods that help without contacting others
@@ -37,7 +37,7 @@ export default function SafetyPlan() {
         {/* Step 3: Social Distractions */}
         <details style={{ padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', background: '#fff' }}>
           <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#1e3a8a' }}>
-            3. People and Social Settings / الناس والأماكن الاجتماعية
+            3. People and Social Settings
           </summary>
           <p style={{ marginTop: 12, color: '#475569' }}>
             Locations and activities that provide positive distraction
@@ -47,7 +47,7 @@ export default function SafetyPlan() {
         {/* Step 4: Trusted Contacts */}
         <details style={{ padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', background: '#fff' }}>
           <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#1e3a8a' }}>
-            4. People I Can Ask for Help / الأشخاص الذين يمكنني طلب المساعدة منهم
+            4. People I Can Ask for Help
           </summary>
           <p style={{ marginTop: 12, color: '#475569' }}>
             Trusted friends and family members available for support
@@ -62,7 +62,7 @@ export default function SafetyPlan() {
         {/* Step 5: Professionals */}
         <details style={{ padding: 16, borderRadius: 12, border: '1px solid #e2e8f0', background: '#fff' }}>
           <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#1e3a8a' }}>
-            5. Professionals and Agencies / المحترفون والوكالات
+            5. Professionals and Agencies
           </summary>
           <div style={{ marginTop: 12, padding: 12, background: '#fef2f2', borderRadius: 8, border: '1px solid #ef4444' }}>
             <h4 style={{ margin: 0, color: '#b91c1c' }}>UAE Emergency Services:</h4>

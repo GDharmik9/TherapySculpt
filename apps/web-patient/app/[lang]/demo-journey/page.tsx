@@ -1,10 +1,14 @@
+import { getDemoAppUrls } from '@therapy-sculpt/ui-kit';
+
+const { clinician, admin } = getDemoAppUrls();
+
 const steps = [
   { title: 'Start with the patient', body: 'Open the interactive PHQ-9 or GAD-7 screener. Complete the questions, then review the non-diagnostic explanation and preventive healthspan index.', href: '/en/screeners?demo=PATIENT', action: 'Open Patient Screener' },
   { title: 'Explore preventive resilience', body: 'Optionally enter metabolic context or load the explicitly synthetic seven-day dataset. See how autonomic, psychometric, and metabolic signals change the healthspan result and confidence.', href: '/en/screeners?demo=PATIENT', action: 'Try Healthspan Inputs' },
   { title: 'Demonstrate crisis precedence', body: 'In PHQ-9, answer Question 9 above zero. The deterministic Gate 2 lock appears immediately with regional emergency calling and Stanley-Brown Step 6. No AI or network call is required.', href: '/en/screeners?demo=PATIENT', action: 'Review Crisis Flow' },
-  { title: 'Hand off to the triage nurse', body: 'View the four-tier queue, live per-alert 15 min SLA countdowns, acknowledgment state, and the safety-plan dialog. All patients are synthetic demo cases.', href: 'http://localhost:3001/en/triage-board?demo=TRIAGE_NURSE', action: 'Open Nurse Station' },
-  { title: 'Review the family GP brief', body: 'Inspect the healthspan breakdown, synthetic glucose/anxiety chart, and HRV/RHR Z-scores. Then preview, copy, or download the consent-gated FHIR R4 document bundle.', href: 'http://localhost:3001/en/comorbidity-brief?demo=PRIMARY_CARE_GP', action: 'Open GP Comorbidity Brief' },
-  { title: 'Verify privacy and governance', body: 'Filter the synthetic audit ledger, inspect hash links, and select Verify Chain Integrity to run actual SHA-256 verification in the browser.', href: 'http://localhost:3002/en/audit-ledger?demo=AUDITOR', action: 'Open Audit Ledger' },
+  { title: 'Hand off to the triage nurse', body: 'View the four-tier queue, live per-alert 15 min SLA countdowns, acknowledgment state, and the safety-plan dialog. All patients are synthetic demo cases.', href: `${clinician}/en/triage-board?demo=TRIAGE_NURSE`, action: 'Open Nurse Station' },
+  { title: 'Review the family GP brief', body: 'Inspect the healthspan breakdown, synthetic glucose/anxiety chart, and HRV/RHR Z-scores. Then preview, copy, or download the consent-gated FHIR R4 document bundle.', href: `${clinician}/en/comorbidity-brief?demo=PRIMARY_CARE_GP`, action: 'Open GP Comorbidity Brief' },
+  { title: 'Verify privacy and governance', body: 'Filter the synthetic audit ledger, inspect hash links, and select Verify Chain Integrity to run actual SHA-256 verification in the browser.', href: `${admin}/en/audit-ledger?demo=AUDITOR`, action: 'Open Audit Ledger' },
 ];
 
 export default function DemoJourney() {

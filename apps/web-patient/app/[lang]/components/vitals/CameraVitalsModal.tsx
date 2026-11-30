@@ -49,7 +49,7 @@ export default function CameraVitalsModal({ onClose, onSelect }: { onClose: () =
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="vitals-title" style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 20 }}>
       <div style={{ background: '#fff', padding: 24, borderRadius: 16, maxWidth: 480, width: '100%' }}>
-        <h2 id="vitals-title" style={{ marginTop: 0 }}>Camera Vitals Demo / عرض القياسات</h2>
+        <h2 id="vitals-title" style={{ marginTop: 0 }}>Camera Vitals Demo</h2>
         <p style={{ color: '#b45309', background: '#fffbeb', padding: 12, borderRadius: 8 }}>
           Simulation only: no camera frames are captured and these are not clinical rPPG measurements.
         </p>

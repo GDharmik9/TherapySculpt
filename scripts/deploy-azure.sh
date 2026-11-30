@@ -281,6 +281,11 @@ echo "${ACR_PASSWORD}" | docker login "${ACR_LOGIN_SERVER}" -u "${ACR_USERNAME}"
 # Resolve Container Apps Environment default domain to bake into frontend builds
 ENV_DOMAIN=$(az containerapp env show --name "${CONTAINER_APPS_ENV}" --resource-group "${RESOURCE_GROUP}" --query properties.defaultDomain -o tsv 2>/dev/null || echo "uaenorth.azurecontainerapps.io")
 API_PUBLIC_URL="https://ca-api-server.${ENV_DOMAIN}"
+PATIENT_PUBLIC_URL="https://ca-web-patient.${ENV_DOMAIN}"
+CLINICIAN_PUBLIC_URL="https://ca-web-clinician.${ENV_DOMAIN}"
+ADMIN_PUBLIC_URL="https://ca-web-admin.${ENV_DOMAIN}"
+CORPORATE_PUBLIC_URL="${PATIENT_PUBLIC_URL}/en/corporate"
+CORS_PUBLIC_ORIGINS="${PATIENT_PUBLIC_URL},${CLINICIAN_PUBLIC_URL},${ADMIN_PUBLIC_URL}"
 info "Target API Gateway URL: ${API_PUBLIC_URL}"
 
 info "Building and pushing container images with Docker..."
@@ -293,6 +298,10 @@ docker push "${ACR_LOGIN_SERVER}/api-server:latest"
 info "Building 'web-patient' image..."
 docker build -t "${ACR_LOGIN_SERVER}/web-patient:latest" \
   --build-arg NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
   --build-arg NEXT_PUBLIC_UAE_REGION="${LOCATION}" \
   -f apps/web-patient/Dockerfile .
 info "Pushing 'web-patient' to ACR..."
@@ -301,6 +310,10 @@ docker push "${ACR_LOGIN_SERVER}/web-patient:latest"
 info "Building 'web-clinician' image..."
 docker build -t "${ACR_LOGIN_SERVER}/web-clinician:latest" \
   --build-arg NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
   --build-arg NEXT_PUBLIC_UAE_REGION="${LOCATION}" \
   -f apps/web-clinician/Dockerfile .
 info "Pushing 'web-clinician' to ACR..."
@@ -309,6 +322,10 @@ docker push "${ACR_LOGIN_SERVER}/web-clinician:latest"
 info "Building 'web-admin' image..."
 docker build -t "${ACR_LOGIN_SERVER}/web-admin:latest" \
   --build-arg NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
   --build-arg NEXT_PUBLIC_UAE_REGION="${LOCATION}" \
   -f apps/web-admin/Dockerfile .
 info "Pushing 'web-admin' to ACR..."
@@ -343,6 +360,7 @@ if ! az containerapp show --name ca-api-server --resource-group "${RESOURCE_GROU
       UAE_REGION=uaenorth \
       DATABASE_URL=secretref:db-url \
       REDIS_URL=secretref:redis-url \
+      CORS_ALLOWED_ORIGINS="${CORS_PUBLIC_ORIGINS}" \
     -o none
 else
   az containerapp update \

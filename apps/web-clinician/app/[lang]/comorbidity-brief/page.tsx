@@ -30,11 +30,11 @@ const riskColor =
 
 export default function ComorbidityBrief() {
   return <main style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-    <h1>GP Comorbidity Brief / ملخص الأمراض المصاحبة للطبيب العام</h1>
+    <h1>GP Comorbidity Brief</h1>
     <p>Visible only with Tier B/C consent and never to employers or insurers.</p>
 
     <section style={{ marginTop: 24, border: '2px solid #b91c1c', borderRadius: 16, padding: 20, background: '#fef2f2' }}>
-      <h2 style={{ marginTop: 0, color: '#b91c1c' }}>Allostatic Load & Neuro-Metabolic Risk / carga الاتصالية والمخاطر العصبية الأيضية</h2>
+      <h2 style={{ marginTop: 0, color: '#b91c1c' }}>Allostatic Load & Neuro-Metabolic Risk</h2>
       <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', marginBottom: 16 }}>
         <span style={{ fontSize: 48, fontWeight: 800, color: riskColor }}>{healthspan.index}</span>
         <span style={{ fontSize: 18, color: '#64748b' }}>Preventive Healthspan Index (0–100)</span>

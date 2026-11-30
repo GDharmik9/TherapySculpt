@@ -10,13 +10,18 @@
     "typecheck": "turbo run typecheck",
     "db:generate": "pnpm --filter @therapy-sculpt/database db:generate",
     "db:migrate": "pnpm --filter @therapy-sculpt/database db:migrate",
+    "test:mobile-web": "node scripts/check-mobile-web.mjs",
     "clean": "turbo run clean"
   },
   "devDependencies": {
+    "jsdom": "^31.0.1",
     "prettier": "^3.4.2",
     "turbo": "^2.3.3",
     "typescript": "^5.7.2"
   },
   "packageManager": "pnpm@9.15.0",
-  "engines": { "node": ">=20.0.0", "pnpm": ">=9.0.0" }
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
 }

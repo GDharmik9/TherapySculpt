@@ -34,13 +34,30 @@ RUN pnpm install --frozen-lockfile=false
 # Copy pruned source files & shared config packages
 COPY --from=pruner /app/out/full/ .
 COPY --from=pruner /app/packages/config ./packages/config
+COPY --from=pruner /app/packages/config ./packages/config
+COPY --from=pruner /app/apps/mobile-patient/dist-web ./apps/mobile-patient/dist-web
+COPY --from=pruner /app/apps/web-patient/public ./apps/web-patient/public
+
 
 # Public build-time arguments (inlined by Next.js compiler)
 ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_CLINICIAN_APP_URL=http://localhost:3001
+ARG NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002
+ARG NEXT_PUBLIC_PATIENT_APP_URL=http://localhost:3000
+ARG NEXT_PUBLIC_CORPORATE_URL=http://localhost:3000/en/corporate
+ARG NEXT_PUBLIC_MOBILE_PREVIEW_URL=/mobile/
 ARG NEXT_PUBLIC_UAE_REGION=uaenorth
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_CLINICIAN_APP_URL=$NEXT_PUBLIC_CLINICIAN_APP_URL
+ENV NEXT_PUBLIC_ADMIN_APP_URL=$NEXT_PUBLIC_ADMIN_APP_URL
+ENV NEXT_PUBLIC_PATIENT_APP_URL=$NEXT_PUBLIC_PATIENT_APP_URL
+ENV NEXT_PUBLIC_CORPORATE_URL=$NEXT_PUBLIC_CORPORATE_URL
+ENV NEXT_PUBLIC_MOBILE_PREVIEW_URL=$NEXT_PUBLIC_MOBILE_PREVIEW_URL
 ENV NEXT_PUBLIC_UAE_REGION=$NEXT_PUBLIC_UAE_REGION
 ENV NEXT_TELEMETRY_DISABLED=1
+
+# Package the verified Expo companion for same-origin /mobile/ serving.
+RUN mkdir -p apps/web-patient/public/mobile && cp -R apps/mobile-patient/dist-web/. apps/web-patient/public/mobile/
 
 # Build web-patient standalone bundle
 RUN npx turbo run build --filter=@therapy-sculpt/web-patient...

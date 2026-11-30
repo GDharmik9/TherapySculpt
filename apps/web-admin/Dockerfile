@@ -34,11 +34,22 @@ RUN pnpm install --frozen-lockfile=false
 # Copy pruned source files & shared config packages
 COPY --from=pruner /app/out/full/ .
 COPY --from=pruner /app/packages/config ./packages/config
+COPY --from=pruner /app/packages/config ./packages/config
+COPY --from=pruner /app/apps/web-admin/public ./apps/web-admin/public
+
 
 # Public build-time arguments (inlined by Next.js compiler)
 ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_CLINICIAN_APP_URL=http://localhost:3001
+ARG NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002
+ARG NEXT_PUBLIC_PATIENT_APP_URL=http://localhost:3000
+ARG NEXT_PUBLIC_CORPORATE_URL=http://localhost:3000/en/corporate
 ARG NEXT_PUBLIC_UAE_REGION=uaenorth
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_CLINICIAN_APP_URL=$NEXT_PUBLIC_CLINICIAN_APP_URL
+ENV NEXT_PUBLIC_ADMIN_APP_URL=$NEXT_PUBLIC_ADMIN_APP_URL
+ENV NEXT_PUBLIC_PATIENT_APP_URL=$NEXT_PUBLIC_PATIENT_APP_URL
+ENV NEXT_PUBLIC_CORPORATE_URL=$NEXT_PUBLIC_CORPORATE_URL
 ENV NEXT_PUBLIC_UAE_REGION=$NEXT_PUBLIC_UAE_REGION
 ENV NEXT_TELEMETRY_DISABLED=1
 

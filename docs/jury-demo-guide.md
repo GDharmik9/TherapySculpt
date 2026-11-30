@@ -73,7 +73,7 @@ The important distinction is that this is a **deterministic clinical-support dem
 
 ## Start here
 
-Open **http://localhost:3000/en/demo-journey**. The page explains the problem, features, synthetic-data boundaries, and a six-step demo script. The green **Jury Guide** button in the top banner returns here from any portal.
+Open **http://localhost:3000/en/corporate** for the corporate/product website and direct demo links. Open **http://localhost:3000/en/demo-journey** for the six-step jury script. Every portal has a distinct header: **Patient App** (blue), **Clinician Workstation** (teal), and **Governance Admin** (purple). The **Corporate Website** button returns to the product website from any portal.
 
 ## Six actions to show
 
@@ -88,20 +88,20 @@ Open **http://localhost:3000/en/demo-journey**. The page explains the problem, f
 3. **Calm Mind and privacy** — http://localhost:3000/en/calm-mind and `/en/consent`
    - Start/pause/resume/reset the breathing pacer and review CBT/grounding content.
    - Revoke and re-enable consent tiers. Demo consent is stored only in this browser.
-4. **Nurse triage** — http://localhost:3001/en/triage-board
+4. **Nurse triage** — http://localhost:3101/en/triage-board
    - Show the four tiers and independent 15-minute countdowns.
    - Acknowledge an alert and open the safety-plan dialog.
-5. **Family GP** — http://localhost:3001/en/comorbidity-brief
+5. **Family GP** — http://localhost:3101/en/comorbidity-brief
    - Show the healthspan breakdown, synthetic anxiety/glucose trend, and RHR/HRV summaries.
    - Preview, copy, or download the actual consent-gated FHIR R4 document bundle.
    - Optionally open `/en/consultations` and save a local SOAP draft.
-6. **Governance** — http://localhost:3002/en/audit-ledger
+6. **Governance** — http://localhost:3103/en/audit-ledger
    - Filter synthetic crisis, consent, and blocked-employer events.
    - Inspect a hash link and click **Verify Chain Integrity** to perform actual SHA-256 verification in the browser.
 
 ## Mobile demonstration
 
-The responsive patient web app works in a mobile browser viewport. The separate Expo app now has a valid root registration, `app.json`, a mobile dashboard, and a successful static web export.
+The responsive patient web app works in a mobile browser viewport. The separate Expo app has a valid root registration, `app.json`, a mobile dashboard, and a static web export whose rendered content is checked by `pnpm test:mobile-web` (not just HTTP status). React and React DOM are pinned to 18.3.1 for Expo 52 / React Native 0.76 compatibility.
 
 From the repository root:
 
@@ -133,7 +133,8 @@ For a physical phone on the same network, set `apps/mobile-patient/app.json` →
 ## Verified during demo-readiness work
 
 - All three portal TypeScript checks passed.
-- Mobile-patient TypeScript passed.
-- Expo web export completed and returned HTTP 200 on port 3130.
-- Turborepo: **9/9 test tasks successful**.
-- Turborepo build: **14/14 tasks successful**, 54.993 seconds.
+- Mobile-patient TypeScript passed; React/React DOM are aligned to 18.3.1 for the Expo 52 / React Native 0.76 runtime.
+- Expo web export completed, and `pnpm test:mobile-web` verifies rendered patient content and urgent-support disclosure on port 3130.
+- Next.js portals explicitly resolve React 19 type definitions locally so Expo's React 18 types cannot leak into production layout validation.
+- Turborepo: **11/11 test tasks successful**.
+- Turborepo build: **15/15 tasks successful** after the corporate/header and mobile fixes.

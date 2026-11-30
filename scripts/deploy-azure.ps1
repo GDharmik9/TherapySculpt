@@ -92,7 +92,7 @@ az postgres flexible-server firewall-rule create --resource-group $ResourceGroup
 
 $dbHost = "$PostgresServer.postgres.database.azure.com"
 $databaseUrl = "postgresql://${PostgresAdminUser}:${PostgresAdminPassword}@${dbHost}:5432/${PostgresDb}?sslmode=require"
-Write-Host "[SUCCESS] PostgreSQL Ready: $databaseUrl" -ForegroundColor Green
+Write-Host "[SUCCESS] PostgreSQL Ready: $dbHost" -ForegroundColor Green
 
 # 6. Create Azure Managed Redis (Redis Enterprise)
 Write-Host "[INFO] Checking Azure Managed Redis '$RedisName'..." -ForegroundColor Cyan
@@ -111,7 +111,7 @@ $redisKey = az redisenterprise database list-keys --cluster-name $RedisName --re
 $redisPort = az redisenterprise database show --cluster-name $RedisName --resource-group $ResourceGroup --query port -o tsv 2>$null
 if (-not $redisPort) { $redisPort = "10000" }
 $redisUrl = "rediss://:${redisKey}@${redisHost}:${redisPort}"
-Write-Host "[SUCCESS] Azure Managed Redis Ready: $redisUrl" -ForegroundColor Green
+Write-Host "[SUCCESS] Azure Managed Redis Ready: ${redisHost}:${redisPort}" -ForegroundColor Green
 
 # 7. Run Prisma Migrations
 Write-Host "[INFO] Running Prisma migrations against Azure PostgreSQL..." -ForegroundColor Cyan
@@ -139,18 +139,32 @@ az acr login --name $AcrName
 $envDomain = az containerapp env show --name $ContainerAppsEnv --resource-group $ResourceGroup --query properties.defaultDomain -o tsv
 if (-not $envDomain) { $envDomain = "uaenorth.azurecontainerapps.io" }
 $targetApiUrl = "https://ca-api-server.$envDomain"
+$patientUrl = "https://ca-web-patient.$envDomain"
+$clinicianUrl = "https://ca-web-clinician.$envDomain"
+$adminUrl = "https://ca-web-admin.$envDomain"
+$corporateUrl = "$patientUrl/en/corporate"
+$corsOrigins = "$patientUrl,$clinicianUrl,$adminUrl"
+
+$publicBuildArgs = @(
+    "--build-arg", "NEXT_PUBLIC_API_URL=$targetApiUrl",
+    "--build-arg", "NEXT_PUBLIC_PATIENT_APP_URL=$patientUrl",
+    "--build-arg", "NEXT_PUBLIC_CLINICIAN_APP_URL=$clinicianUrl",
+    "--build-arg", "NEXT_PUBLIC_ADMIN_APP_URL=$adminUrl",
+    "--build-arg", "NEXT_PUBLIC_CORPORATE_URL=$corporateUrl",
+    "--build-arg", "NEXT_PUBLIC_UAE_REGION=$Location"
+)
 
 Write-Host "[INFO] Building images with local Docker..." -ForegroundColor Cyan
 docker build -t "$acrLoginServer/api-server:latest" -f apps/api-server/Dockerfile .
 docker push "$acrLoginServer/api-server:latest"
 
-docker build -t "$acrLoginServer/web-patient:latest" --build-arg NEXT_PUBLIC_API_URL="$targetApiUrl" --build-arg NEXT_PUBLIC_UAE_REGION="$Location" -f apps/web-patient/Dockerfile .
+docker build -t "$acrLoginServer/web-patient:latest" @publicBuildArgs -f apps/web-patient/Dockerfile .
 docker push "$acrLoginServer/web-patient:latest"
 
-docker build -t "$acrLoginServer/web-clinician:latest" --build-arg NEXT_PUBLIC_API_URL="$targetApiUrl" --build-arg NEXT_PUBLIC_UAE_REGION="$Location" -f apps/web-clinician/Dockerfile .
+docker build -t "$acrLoginServer/web-clinician:latest" @publicBuildArgs -f apps/web-clinician/Dockerfile .
 docker push "$acrLoginServer/web-clinician:latest"
 
-docker build -t "$acrLoginServer/web-admin:latest" --build-arg NEXT_PUBLIC_API_URL="$targetApiUrl" --build-arg NEXT_PUBLIC_UAE_REGION="$Location" -f apps/web-admin/Dockerfile .
+docker build -t "$acrLoginServer/web-admin:latest" @publicBuildArgs -f apps/web-admin/Dockerfile .
 docker push "$acrLoginServer/web-admin:latest"
 
 # 10. Deploy Apps
@@ -161,7 +175,7 @@ if (-not $apiExists) {
         --image "$acrLoginServer/api-server:latest" --registry-server $acrLoginServer --registry-username $acrUsername --registry-password $acrPassword `
         --target-port 4000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
         --secrets db-url="$databaseUrl" redis-url="$redisUrl" `
-        --env-vars NODE_ENV=production PORT=4000 HOST=0.0.0.0 UAE_REGION=uaenorth DATABASE_URL=secretref:db-url REDIS_URL=secretref:redis-url -o none
+        --env-vars NODE_ENV=production PORT=4000 HOST=0.0.0.0 UAE_REGION=uaenorth DATABASE_URL=secretref:db-url REDIS_URL=secretref:redis-url CORS_ALLOWED_ORIGINS="$corsOrigins" -o none
 } else {
     az containerapp update --name ca-api-server --resource-group $ResourceGroup --image "$acrLoginServer/api-server:latest" -o none
 }
