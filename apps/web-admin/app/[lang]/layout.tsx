@@ -1,2 +1,3 @@
 import type { ReactNode } from 'react';
-export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ lang: string }> }) { const { lang } = await params; const locale = lang === 'ar' ? 'ar' : 'en'; return <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}><body>{children}</body></html>; }
+import { DemoPersonaSwitcher } from '@therapy-sculpt/ui-kit';
+export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ lang: string }> }) { const { lang } = await params; const locale = lang === 'ar' ? 'ar' : 'en'; return <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}><body style={{ margin: 0 }}><DemoPersonaSwitcher locale={locale} crossAppLinks={process.env.NEXT_PUBLIC_DEMO_CROSS_APP_LINKS === 'true'} />{children}</body></html>; }

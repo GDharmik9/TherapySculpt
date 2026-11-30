@@ -5,6 +5,8 @@ const nextConfig = {
   transpilePackages: [
     '@therapy-sculpt/clinical-core',
     '@therapy-sculpt/contracts',
+    '@therapy-sculpt/fhir-models',
+    '@therapy-sculpt/ui-kit',
   ],
   async redirects() {
     return [

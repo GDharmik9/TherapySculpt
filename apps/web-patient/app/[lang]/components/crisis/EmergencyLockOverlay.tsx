@@ -18,16 +18,14 @@ export function EmergencyLockOverlay({ locale, gate }: { locale: 'en' | 'ar'; ga
   const stepSixPrompt = stepSix ? (stepSix.prompts[locale][0] ?? '') : '';
 
   const primaryRoute = gate.emergencyRoutes.find((r) => r.phone && r.action === 'CALL');
-  const secondaryRoutes = gate.emergencyRoutes.filter(
-    (r) => r.id !== 'safety-step-6' && r.id !== primaryRoute?.id
-  );
+  const secondaryRoutes = gate.emergencyRoutes.filter((r) => r.id !== 'safety-step-6');
 
   const callLabel = isArabic ? 'اتصل بالطوارئ' : 'Call emergency';
   const verifyLabel = isArabic ? 'تأكد من رقم المنشأة محلياً قبل الاتصال.' : 'Verify the facility number locally before calling.';
 
   const text = isArabic
-    ? { title: 'توقف الأمان الفوري', message: 'تم اكتشاف إشارة تتطلب دعماً بشرياً فورياً. لا تستخدم الدردشة العامة الآن.', sla: 'تم إخطار منسق أزمات مرخص — مهلة الاستجابة 15 دقيقة', routes: 'خيارات الدعم الفوري' }
-    : { title: 'Immediate safety lock', message: 'A safety signal was detected. Human and emergency support take priority now. General navigation is locked.', sla: 'A licensed crisis coordinator has been notified — 15-minute response SLA', routes: 'Immediate support options' };
+    ? { title: 'توقف الأمان الفوري', message: 'تم اكتشاف إشارة تتطلب دعماً بشرياً فورياً. لا تستخدم الدردشة العامة الآن.', sla: 'وضع العرض التجريبي: اتصل بخدمات الطوارئ المحلية عند الخطر. لم يتم إرسال إشعار حقيقي للممرضين.', routes: 'خيارات الدعم الفوري' }
+    : { title: 'Immediate safety lock', message: 'A safety signal was detected. Human and emergency support take priority now. General navigation is locked.', sla: 'Demo status: contact local emergency support if in danger. No live nurse dispatch has been sent from this screen.', routes: 'Immediate support options' };
 
   return <div role="alertdialog" aria-modal="true" aria-labelledby="emergency-title" style={{ position: 'fixed', inset: 0, zIndex: 50, overflowY: 'auto', background: '#fff7ed', color: '#431407', padding: 24 }}>
     <div style={{ maxWidth: 720, margin: '0 auto', border: '3px solid #c2410c', borderRadius: 16, padding: 24, background: '#ffffff' }}>
@@ -38,7 +36,9 @@ export function EmergencyLockOverlay({ locale, gate }: { locale: 'en' | 'ar'; ga
       <h3>{text.routes}</h3>
       <div style={{ display: 'grid', gap: 12 }}>
         {primaryRoute && <a href={`tel:${primaryRoute.phone}`} style={{ display: 'block', padding: 16, borderRadius: 10, background: '#b91c1c', color: 'white', fontWeight: 700, textDecoration: 'none' }}>{callLabel} — {primaryRoute.phone}</a>}
-        {secondaryRoutes.map((route) => <div key={route.id} style={{ padding: 14, borderRadius: 10, background: '#ffedd5' }}>{route.label[locale]}<small style={{ display: 'block', marginTop: 4 }}>{verifyLabel}</small></div>)}
+        {secondaryRoutes.map((route) => route.phone
+          ? <a key={route.id} href={`tel:${route.phone}`} style={{ display: 'block', padding: 16, borderRadius: 10, background: '#7f1d1d', color: 'white', fontWeight: 700, textDecoration: 'none' }}>{route.label[locale]} — {route.phone}</a>
+          : <div key={route.id} style={{ padding: 14, borderRadius: 10, background: '#ffedd5' }}>{route.label[locale]}<small style={{ display: 'block', marginTop: 4 }}>{verifyLabel}</small></div>)}
       </div>
       <section style={{ marginTop: 24, padding: 16, borderRadius: 10, background: '#fef2f2' }}>
         <h3>{stepSixTitle}</h3>

@@ -1,5 +1,6 @@
 import { calculateHealthspanResilienceIndex } from '@therapy-sculpt/clinical-core';
-import type { Bundle, QuestionnaireResponse } from '@therapy-sculpt/fhir-models';
+import FhirExportPanel from '../components/fhir/FhirExportPanel';
+import ComorbidityTrendChart from '../components/comorbidity/ComorbidityTrendChart';
 
 const healthspan = calculateHealthspanResilienceIndex({
   phq9Score: 14,
@@ -27,35 +28,7 @@ const riskColor =
         ? '#ef4444'
         : '#b91c1c';
 
-function fhirBundle(): Bundle {
-  return {
-    resourceType: 'Bundle',
-    type: 'document',
-    id: 'comorbidity-brief-bundle',
-    meta: { profile: ['http://hl7.org/fhir/R4/Bundle.html'] },
-    entry: [
-      {
-        fullUrl: 'urn:uuid:questionnaire-response-001',
-        resource: {
-          resourceType: 'QuestionnaireResponse',
-          status: 'completed',
-          questionnaire: 'https://fhir.therapysculpt.org/QuestionnaireResponse/phq9-gad7-scoff',
-          subject: { reference: 'Patient/demo-001' },
-          item: [
-            { linkId: '1', answer: [{ valueInteger: healthspan.breakdown.psychometricLoad }] },
-            { linkId: '2', answer: [{ valueInteger: healthspan.breakdown.autonomicInstability }] },
-            { linkId: '3', answer: [{ valueInteger: healthspan.breakdown.metabolicRisk }] },
-          ],
-        } as QuestionnaireResponse,
-      },
-    ],
-  };
-}
-
 export default function ComorbidityBrief() {
-  const bundle = fhirBundle();
-  const bundleJson = JSON.stringify(bundle, null, 2);
-
   return <main style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
     <h1>GP Comorbidity Brief / ملخص الأمراض المصاحبة للطبيب العام</h1>
     <p>Visible only with Tier B/C consent and never to employers or insurers.</p>
@@ -95,30 +68,8 @@ export default function ComorbidityBrief() {
       <p style={{ fontSize: 14, color: '#475569', marginTop: 12 }}>{healthspan.explanation.split('\n\n')[1] ?? healthspan.explanation.split('\n\n')[0]}</p>
     </section>
 
-    <section style={{ marginTop: 32, border: '1px solid #2563eb', borderRadius: 12, padding: 20, background: '#f8fafc' }}>
-      <h2 style={{ marginTop: 0, color: '#1e3a8a' }}>HL7 FHIR R4 Bundle Export / تصدير حزمة FHIR R4</h2>
-      <p style={{ fontSize: 14, color: '#64748b' }}>One-click export of the comorbidity assessment as a FHIR R4 Bundle for EMR/HIE integration.</p>
-      <button
-        onClick={() => navigator.clipboard.writeText(bundleJson)}
-        style={{ padding: '10px 18px', border: '1px solid #2563eb', borderRadius: 8, background: '#2563eb', color: '#fff', fontWeight: 600, cursor: 'pointer', marginRight: 8 }}
-      >
-        Copy Bundle JSON
-      </button>
-      <button
-        onClick={() => {
-          const blob = new Blob([bundleJson], { type: 'application/fhir+json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'comorbidity-brief-bundle.json';
-          a.click();
-          URL.revokeObjectURL(url);
-        }}
-        style={{ padding: '10px 18px', border: '1px solid #2563eb', borderRadius: 8, background: '#fff', color: '#2563eb', fontWeight: 600, cursor: 'pointer' }}
-      >
-        Download Bundle
-      </button>
-      <pre style={{ marginTop: 16, padding: 16, borderRadius: 8, background: '#1e293b', color: '#e2e8f0', overflowX: 'auto', fontSize: 12 }}>{bundleJson}</pre>
-    </section>
+    <ComorbidityTrendChart />
+
+    <FhirExportPanel healthspan={healthspan} />
   </main>;
 }

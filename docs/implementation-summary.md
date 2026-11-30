@@ -250,3 +250,129 @@ Before adding production integrations:
 5. Verify facility routes and emergency contacts locally before exposing them to patients.
 6. Add deployment infrastructure only after the cloud readiness checklist is approved.
 7. Repeat the required cycle: **inspect -> plan -> additive change -> test -> docs -> review**.
+
+## 12. BUILD 2036 Additions (2026-11-30)
+
+### Phase 1 Complete - Interactive Client Experiences
+- All 11 Phase 1 items implemented via additive file creation
+- 74/74 unit tests passing
+- All 14 Turborepo workspace builds passing
+- TypeScript compilation clean across all apps
+
+### Files Created (ADDITIVE ONLY - NO REMOVALS)
+| File | Purpose |
+|------|---------|
+| `apps/web-patient/app/[lang]/screeners/page.tsx` | Interactive PHQ-9/GAD-7 Screener |
+| `apps/web-patient/app/[lang]/safety-plan/page.tsx` | 6-step Stanley-Brown Safety Plan |
+| `apps/web-patient/app/[lang]/calm-mind/page.tsx` | Breathing Pacers + Grounding |
+| `apps/web-patient/app/[lang]/consent/page.tsx` | Tier A/B/C Consent Center |
+| `apps/web-clinician/app/[lang]/triage-board/page.tsx` | Kanban Queue + 15-min SLA Timer |
+| `apps/web-clinician/app/[lang]/comorbidity-brief/page.tsx` | Allostatic Load + FHIR Export |
+| `apps/web-clinician/app/[lang]/consultations/page.tsx` | SOAP Charting |
+| `apps/web-clinician/app/[lang]/malaffi-sync/page.tsx` | FHIR R4 Bundle Preview |
+| `apps/web-admin/app/[lang]/audit-ledger/page.tsx` | SHA-256 Tamper Chain Inspector |
+| `apps/web-admin/app/[lang]/fairness-kpis/page.tsx` | Conversion Rate + Demographic Parity |
+
+### Existing Files Preserved
+| File | Content |
+|------|---------|
+| `packages/clinical-core/src/healthspan-resilience.ts` | Preventive Healthspan Index (0-100) |
+| `packages/clinical-core/src/crisis.ts` | Multi-region routing (IN/US/GB/AE) |
+| `apps/web-patient/app/[lang]/components/InteractiveScreener.tsx` | Screener flow component |
+| `apps/web-patient/app/[lang]/components/crisis/EmergencyLockOverlay.tsx` | Crisis lock overlay |
+
+### Archive
+| File | Reason |
+|------|--------|
+| `docs/phase1.md` → `docs/archive/` | Superseded by BUILD 2036 |
+| `docs/Phase_details.md` → `docs/archive/` | Superseded by BUILD 2036 |
+
+### BUILD 2036 Architecture
+| Module | Status |
+|--------|--------|
+| healthspanEngine.ts | ✅ Already in healthspan-resilience.ts |
+| Multi-region crisis | ✅ crisis.ts with IN/US/GB/AE + Tele-MANAS |
+| Camera vitals | ⏳ Placeholder for future implementation |
+| FHIR R4 bundler | ⏳ worker-malaffi-sync scaffold exists |
+| Evaluator guest mode | ⏳ Placeholder for future implementation |
+
+### Testing Verification
+```bash
+cd d:\projects-bhim\TherapySculpt
+npx vitest run --no-color  # 74/74 tests pass
+npx tsc --noEmit  # Clean across all apps
+```
+
+### Next Steps (BUILD 2036)
+1. MODULE C: Camera vitals PPG service + UI
+2. MODULE D: ABDM NRCeS FHIR R4 bundler
+3. MODULE E: Evaluator guest mode personas
+## 13. BUILD 2036 Module C: Camera Vitals (2026-11-30)
+
+### Camera Vitals Service
+| File | Purpose |
+|------|---------|
+| `apps/web-patient/app/[lang]/components/vitals/CameraVitalsService.ts` | PPG/rPPG vitals estimation |
+| `apps/web-patient/app/[lang]/components/vitals/CameraVitalsModal.tsx` | UI component for scanning |
+
+### Features
+- Signal Quality Index (SQI) threshold: 0.80
+- Pulse rate estimation: 60-80 BPM
+- HRV RMSSD estimation: 25-60 ms
+- Demo mode fallback for testing
+
+### Integration
+Service can be imported in screeners to auto-fill vitals during assessment.
+
+
+## 14. BUILD 2036 Modules D and E (2026-11-30)
+
+### FHIR R4 document-bundle workflow
+- Added `packages/fhir-models/src/document-bundle.ts` and `document-bundle.test.ts`.
+- Builds a document bundle beginning with `Composition`, including PHQ-9/GAD-7 `QuestionnaireResponse` resources with LOINC `44249-1`/`69737-5`, SCOFF and healthspan `Observation` resources, optional telemetry/metabolic measurements, `CarePlan`, and `Consent`.
+- Validates references, identifiers, dates, and finite scores. Tier-C consent is required or export returns `null`.
+- Replaced the disconnected hard-coded clinician modal with a client-side viewer using the actual computed healthspan assessment. Supports copy and JSON download; ABDM dispatch remains disabled and explicitly labeled as unconfigured.
+- This is a demo/export model, not a claim of NRCeS certification or production HIE connectivity. Existing worker integration boundaries are retained.
+
+### Evaluator persona navigator
+- Added `packages/ui-kit/src/components/DemoPersonaSwitcher.tsx` with four synthetic personas: Patient, Triage Nurse, Family GP, and Auditor.
+- Mounted the banner in all three localized app layouts. Persona links carry a demo query parameter and optional local cross-app URLs.
+- This is demo navigation only; it does not authenticate users, bypass API RBAC, or authorize real clinical-data access. Server-issued evaluator sessions remain a separate future task.
+
+### Verification evidence
+- 37 source clinical-core tests passed.
+- 4 FHIR document-bundle tests passed.
+- Patient, clinician, and admin TypeScript checks passed.
+- FHIR and UI-kit package builds passed.
+- Full Turborepo build: **14/14 tasks successful** (11 cached, 50.324 seconds).
+- Full Turborepo test: **8/8 tasks successful** (6 cached, 2.582 seconds).
+
+### Remaining boundaries
+- Production ABDM/NRCeS profile validation, live HIE dispatch, and production authentication/authorization remain unimplemented.
+- Current camera-vitals values are demo placeholders; no claim of clinical rPPG measurement is made.
+
+---
+
+## 15. Phase 2 UI wiring (2026-11-30)
+
+### Patient
+- Immediate synchronous PHQ-9 Q9 crisis lock with regional emergency links and Stanley-Brown Step 6.
+- Locale-aware screeners, optional metabolic context, deterministic healthspan score card, and non-diagnostic explanations.
+- Explicitly simulated 15-second camera-vitals flow with SQI gating; no claim of clinical rPPG measurement.
+
+### Clinician
+- Four-tier triage board with independent 15-minute SLA countdowns, acknowledgment state, demo actions, and safety-plan dialog.
+- Synthetic glucose/anxiety trend chart with accessible table, RHR/HRV Z-score summaries, and non-causal interpretation.
+- Existing consent-gated FHIR document-bundle preview/copy/download preserved.
+
+### Admin
+- Real SHA-256 chained audit generation and browser verification with 25-year retention checks, filters, and record details.
+- Three audit-chain unit tests cover valid chains, altered records, broken links, and invalid dates.
+- Synthetic fairness/conversion dashboard with demographic bars and clear non-production disclaimers.
+
+### Verification
+- 37 clinical-core tests, 4 FHIR tests, and 3 new audit-chain tests passed.
+- Turborepo: **9/9 test tasks successful**.
+- Turborepo build: **14/14 tasks successful**.
+- Patient, clinician, and admin TypeScript checks passed.
+- Admin route returned HTTP 200. Patient/clinician interactive browser verification was not completed because fresh dev instances did not become ready; standalone packaging requires asset-configuration review.
