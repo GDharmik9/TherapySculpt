@@ -33,3 +33,4 @@ export function createAuditMetadata(input: AuditMetadataInput): AuditMetadata {
 	const createdAt = input.createdAt ?? new Date();
 	return { ...input, createdAt, retentionUntil: auditRetentionDate(createdAt), appendOnly: true };
 }
+export * from './demo-repository.js';

@@ -1,15 +1,13 @@
-export type AuditAction =
-  | 'CONSENT_GRANTED_TIER_C'
-  | 'CONSENT_REVOKED'
-  | 'CRISIS_LOCK_TRIGGERED'
-  | 'UNAUTHORIZED_HR_READ_BLOCKED'
-  | 'CLINICAL_CHART_READ';
+import type { DemoAuditEvent } from '@therapy-sculpt/demo-data';
+
+export type AuditAction = DemoAuditEvent['action'];
 
 export interface DemoAuditRecord {
   id: string;
   timestamp: string;
   actor: string;
   targetPseudonym: string;
+  targetUserId?: string;
   action: AuditAction;
   payloadHash: string;
   previousTamperHash: string | null;
@@ -100,3 +98,15 @@ export const DEMO_AUDIT_INPUTS: readonly AuditInput[] = [
   { id: 'AUD-004', timestamp: '2026-11-30T08:10:00.000Z', actor: 'NURSE:HPR-DEMO-1042', targetPseudonym: 'demo-target-7f2a', action: 'CLINICAL_CHART_READ', payload: 'Synthetic clinician chart review for demo.' },
   { id: 'AUD-005', timestamp: '2026-11-30T08:14:00.000Z', actor: 'PATIENT:ABHA-DEMO-8921', targetPseudonym: 'demo-target-7f2a', action: 'CONSENT_REVOKED', payload: 'Synthetic Tier-C consent revocation.' },
 ];
+
+export async function verifyStoredDatabaseChain(chain: readonly DemoAuditRecord[], hashes: HashProvider): Promise<boolean> {
+  let expectedPrevious = GENESIS_HASH;
+  for (const record of chain) {
+    if (!record.targetUserId || record.previousTamperHash !== expectedPrevious) return false;
+    if (record.retentionUntil !== retentionUntil(record.timestamp)) return false;
+    const input = [expectedPrevious, record.actor, record.action, 'DEMO_PATIENT', record.targetUserId, record.payloadHash, record.timestamp].join('|');
+    if (await hashes.sha256(input) !== record.tamperHash) return false;
+    expectedPrevious = record.tamperHash;
+  }
+  return true;
+}

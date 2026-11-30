@@ -1,1 +1,29 @@
-{"name":"@therapy-sculpt/mobile-patient","version":"0.1.0","private":true,"main":"expo-router/entry","scripts":{"dev":"expo start","build":"tsc -p tsconfig.json","typecheck":"tsc -p tsconfig.json --noEmit","lint":"tsc -p tsconfig.json --noEmit"},"dependencies":{"expo":"^52.0.0","react":"^19.0.0","react-native":"^0.76.5"},"devDependencies":{"@types/react":"^19.0.2","typescript":"^5.7.2"}}
+{
+  "name": "@therapy-sculpt/mobile-patient",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "dev": "expo start",
+    "web": "expo start --web",
+    "export:web": "expo export --platform web",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@babel/runtime": "^8.1.4",
+    "@expo/metro-runtime": "~4.0.1",
+    "expo": "^52.0.0",
+    "expo-asset": "~11.0.5",
+    "expo-constants": "^58.0.16",
+    "react": "^19.0.0",
+    "react-dom": "18.3.1",
+    "react-native": "^0.76.5",
+    "react-native-web": "^0.19.13"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { DemoUser } from '@therapy-sculpt/demo-data';
+import { loadTriageData } from './data-source';
 import SafetyPlanDialog from './SafetyPlanDialog';
 
-type Tier = 'TIER_1' | 'TIER_2' | 'TIER_3' | 'TIER_4';
-interface Patient { id: string; name: string; tier: Tier; phq9Score: number; gad7Score: number; escalationTime: number; }
+type Tier = NonNullable<DemoUser['assessment']>['careTier'];
+type Patient = DemoUser & { tier: Tier; escalationTime: number };
 
 const tiers: { id: Tier; label: string; color: string }[] = [
   { id: 'TIER_1', label: 'Tier 1: Optimal Resilience / Self-Care', color: '#059669' },
@@ -19,17 +21,30 @@ export default function TriageQueue() {
   const [acknowledged, setAcknowledged] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState('');
   const [showPlan, setShowPlan] = useState(false);
+  const [tier, setTier] = useState<Tier | ''>('');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [source, setSource] = useState('OFFLINE_DEMO');
 
   useEffect(() => {
+    let active = true;
     const started = Date.now();
     setNow(started);
-    setPatients([
-      { id: 'TS-1001', name: 'Demo Patient A', tier: 'TIER_1', phq9Score: 3, gad7Score: 2, escalationTime: 0 },
-      { id: 'TS-1002', name: 'Demo Patient B', tier: 'TIER_2', phq9Score: 8, gad7Score: 7, escalationTime: 0 },
-      { id: 'TS-7719', name: 'Demo Patient C', tier: 'TIER_3', phq9Score: 14, gad7Score: 12, escalationTime: 0 },
-      { id: 'TS-8942', name: 'Demo Patient D', tier: 'TIER_4', phq9Score: 24, gad7Score: 18, escalationTime: started - 120000 },
-      { id: 'TS-8943', name: 'Demo Patient E', tier: 'TIER_4', phq9Score: 21, gad7Score: 16, escalationTime: started - 540000 },
-    ]);
+    loadTriageData(tier, query, offset).then((data) => {
+      if (!active) return;
+      setSource(data.source);
+      setTotal(data.total);
+      setPatients(data.users.map((user): Patient => ({
+        ...user, tier: user.assessment!.careTier,
+        escalationTime: user.assessment!.criticalFlag ? started - 120000 : 0,
+      })));
+    });
+    return () => { active = false; };
+  }, [tier, query, offset]);
+
+  useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -41,6 +56,15 @@ export default function TriageQueue() {
 
   return (
     <>
+      <section aria-label="Triage filters" style={{ padding: 16, background: '#fff', border: '1px solid #dbe4ef', borderRadius: 12, marginBottom: 16 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' }}>
+          <label style={{ flex: '1 1 240px' }}>Search name, ID, or city<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. Aarav or demo-user-042" style={{ display: 'block', width: '100%', padding: 10, marginTop: 6, border: '1px solid #cbd5e1', borderRadius: 8 }} /></label>
+          <label>Tier<select value={tier} onChange={(event) => { setTier(event.target.value as Tier | ''); setOffset(0); }} style={{ display: 'block', padding: 10, marginTop: 6, border: '1px solid #cbd5e1', borderRadius: 8 }}><option value="">All 96 patients</option><option value="TIER_1">Tier 1 · Optimal</option><option value="TIER_2">Tier 2 · Mild drift</option><option value="TIER_3">Tier 3 · Neuro-metabolic</option><option value="TIER_4">Tier 4 · Crisis</option></select></label>
+          <button type="button" className="demo-button" onClick={() => { setQuery(search); setOffset(0); }}>Apply filters</button>
+        </div>
+        <p style={{ color: '#526078', marginBottom: 0 }}><strong>{total}</strong> synthetic patients in this view · Source: <strong>{source}</strong> · Page {Math.floor(offset / 8) + 1} of {Math.max(1, Math.ceil(total / 8))}</p>
+        <div style={{ display: 'flex', gap: 10 }}><button type="button" disabled={offset === 0} onClick={() => setOffset((value) => Math.max(0, value - 8))}>Previous</button><button type="button" disabled={offset + 8 >= total} onClick={() => setOffset((value) => value + 8)}>Next 8 patients</button></div>
+      </section>
       {notice && <p role="status" style={{ padding: 12, background: '#eff6ff', color: '#1e40af', borderRadius: 8 }}>{notice}</p>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16, marginTop: 24 }}>
         {tiers.map((tier) => {
@@ -67,8 +91,10 @@ function PatientCard({ patient, now, tier, acknowledged, onAcknowledge, onCall, 
   const seconds = Math.floor((remaining % 60000) / 1000);
   return (
     <article style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: 12, background: '#fff' }}>
-      <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>{patient.name}</h3>
-      <p style={{ margin: '4px 0', fontSize: 13 }}>{patient.id} · PHQ-9 {patient.phq9Score} · GAD-7 {patient.gad7Score}</p>
+      <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>{patient.displayName}</h3>
+      <p style={{ margin: '4px 0', fontSize: 13 }}>{patient.id} · {patient.city} · {patient.region}</p>
+      <p style={{ margin: '4px 0', fontSize: 13 }}>PHQ-9 {patient.assessment?.phq9Score} · GAD-7 {patient.assessment?.gad7Score} · Healthspan {patient.assessment?.healthspanIndex}</p>
+      <p style={{ margin: '4px 0', fontSize: 12, color: '#64748b' }}>Consent: {patient.consent?.status} · Signal confidence {patient.assessment?.signalConfidence}%</p>
       {tier === 'TIER_4' && <>
         <strong style={{ color: remaining === 0 ? '#b91c1c' : remaining < 300000 ? '#d97706' : '#166534', fontSize: 20 }}>{remaining === 0 ? 'SLA EXCEEDED' : `${minutes}:${seconds.toString().padStart(2, '0')} remaining`}</strong>
         <p style={{ fontSize: 12, color: '#64748b' }}>PHQ-9 item 9 positive in this demo alert.</p>

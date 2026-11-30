@@ -25,12 +25,17 @@ function personaLink(persona: DemoPersona, locale: DemoLocale, crossAppLinks: bo
   return `${base}/${locale}${persona.path}?demo=${persona.id}`;
 }
 
-export function DemoPersonaSwitcher({ locale = 'en', crossAppLinks = false }: { locale?: DemoLocale; crossAppLinks?: boolean }) {
+export function DemoJourneyLink({ locale = 'en', patientAppUrl = 'http://localhost:3000' }: { locale?: DemoLocale; patientAppUrl?: string }) {
+  return <a href={`${patientAppUrl}/${locale}/demo-journey`} style={{ color: '#6ee7b7', background: '#064e3b', padding: '7px 10px', borderRadius: 6, textDecoration: 'none', fontSize: 12, border: '1px solid #059669', fontWeight: 700 }}>{locale === 'ar' ? 'دليل لجنة التحكيم' : 'Jury Guide'}</a>;
+}
+
+export function DemoPersonaSwitcher({ locale = 'en', crossAppLinks = false, patientAppUrl }: { locale?: DemoLocale; crossAppLinks?: boolean; patientAppUrl?: string }) {
   return (
     <nav dir="ltr" aria-label={locale === 'ar' ? 'التنقل بين الشخصيات التجريبية' : 'Evaluator demo personas'} style={{ position: 'sticky', top: 0, zIndex: 40, background: '#0f172a', color: '#f8fafc', borderBottom: '1px solid #334155', padding: '10px 16px' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', maxWidth: 1200, margin: '0 auto' }}>
         <strong style={{ fontSize: 13, color: '#fda4af' }}>BUILD 2036 · {locale === 'ar' ? 'بيئة تقييم تجريبية' : 'Evaluator Sandbox'}</strong>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <DemoJourneyLink locale={locale} patientAppUrl={patientAppUrl} />
           {DEMO_PERSONAS.map((persona) => (
             <a
               key={persona.id}

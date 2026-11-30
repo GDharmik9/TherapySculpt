@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { buildDemoAuditChain, DEMO_AUDIT_INPUTS, retentionUntil, verifyDemoAuditChain } from './audit-chain';
+import { buildDemoAuditChain, DEMO_AUDIT_INPUTS, retentionUntil, verifyDemoAuditChain, verifyStoredDatabaseChain } from './audit-chain';
 
 const hashes = {
   async sha256(value: string): Promise<string> {
@@ -29,5 +29,27 @@ describe('demo SHA-256 audit chain', () => {
 
   it('rejects invalid retention timestamps', () => {
     expect(() => retentionUntil('not-a-date')).toThrow('INVALID_AUDIT_TIMESTAMP');
+  });
+
+  it('verifies the stored seed-chain hash input and rejects altered target users', async () => {
+    const records = DEMO_AUDIT_INPUTS.map((event, index) => {
+      const targetUserId = `demo-user-${String(index + 1).padStart(3, '0')}`;
+      const payloadHash = createHash('sha256').update(event.payload).digest('hex');
+      const previousTamperHash = index === 0 ? '0'.repeat(64) : '';
+      const tamperHash = createHash('sha256').update([previousTamperHash, event.actor, event.action, 'DEMO_PATIENT', targetUserId, payloadHash, event.timestamp].join('|')).digest('hex');
+      return {
+        id: event.id, timestamp: event.timestamp, actor: event.actor,
+        targetPseudonym: event.targetPseudonym, targetUserId, action: event.action,
+        payloadHash, previousTamperHash, tamperHash, retentionUntil: retentionUntil(event.timestamp),
+      };
+    });
+    records.forEach((record, index) => {
+      if (index > 0) {
+        record.previousTamperHash = records[index - 1]!.tamperHash;
+        record.tamperHash = createHash('sha256').update([record.previousTamperHash, record.actor, record.action, 'DEMO_PATIENT', record.targetUserId, record.payloadHash, record.timestamp].join('|')).digest('hex');
+      }
+    });
+    expect(await verifyStoredDatabaseChain(records, hashes)).toBe(true);
+    expect(await verifyStoredDatabaseChain(records.map((record, index) => index === 1 ? { ...record, targetUserId: 'demo-user-999' } : record), hashes)).toBe(false);
   });
 });

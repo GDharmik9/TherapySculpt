@@ -1,83 +1,58 @@
 import { calculateHealthspanResilienceIndex } from '@therapy-sculpt/clinical-core';
 
 const healthspan = calculateHealthspanResilienceIndex({
-  phq9Score: 8,
-  gad7Score: 6,
-  scoffCount: 1,
-  psychometricVelocityDelta: 2,
-  wearables: {
-    restingHeartRate: [68, 70, 69, 71, 70, 69, 70],
-    hrv: [60, 58, 62, 59, 61, 57, 60],
-    sleepEfficiency: [85, 83, 84, 86, 82, 85, 84],
-  },
-  metabolic: {
-    hba1c: 5.5,
-    fastingGlucose: 95,
-    systolicBP: 125,
-  },
+  phq9Score: 8, gad7Score: 6, scoffCount: 1, psychometricVelocityDelta: 2,
+  wearables: { restingHeartRate: [68, 70, 69, 71, 70, 69, 70], hrv: [60, 58, 62, 59, 61, 57, 60], sleepEfficiency: [85, 83, 84, 86, 82, 85, 84] },
+  metabolic: { hba1c: 5.5, fastingGlucose: 95, systolicBP: 125 },
 });
 
-const confidenceColor =
-  healthspan.signalConfidence >= 80 ? '#10b981' : healthspan.signalConfidence >= 60 ? '#f59e0b' : '#ef4444';
-
-const tierColor =
-  healthspan.neuroMetabolicRiskTier === 'OPTIMAL'
-    ? '#10b981'
-    : healthspan.neuroMetabolicRiskTier === 'MODERATE_DRIFT'
-      ? '#f59e0b'
-      : healthspan.neuroMetabolicRiskTier === 'ELEVATED_ALLOSTATIC_LOAD'
-        ? '#ef4444'
-        : '#b91c1c';
-
 export default function PatientHome() {
-  return <main style={{ maxWidth: 800, margin: '0 auto', padding: 24 }}>
-    <h1>TherapySculpt / ثيرابي سكولبت</h1>
-    <p>Private calm-mind support, screeners, and human care navigation.</p>
-    <p>دعم هادئ وسري، وفحوصات، وتوجيه إلى الرعاية الإنسانية.</p>
+  return (
+    <main className="demo-page">
+      <section className="demo-hero">
+        <span className="demo-eyebrow">TherapySculpt · Patient wellbeing companion</span>
+        <h1>Understand your wellbeing. Build resilience. Reach help when it matters.</h1>
+        <p>Private screening, calm-mind exercises, preventive healthspan guidance, and a personalized safety plan—with clear non-diagnostic explanations.</p>
+        <div className="demo-actions">
+          <a className="demo-button" href="/en/screeners?demo=PATIENT">Take a wellbeing check</a>
+          <a className="demo-button secondary" href="/en/demo-journey">Show the evaluator journey</a>
+        </div>
+      </section>
 
-    <section style={{ marginTop: 32, border: '2px solid #2563eb', borderRadius: 16, padding: 24, background: '#f8fafc' }}>
-      <h2 style={{ marginTop: 0, color: '#1e3a8a' }}>Healthspan & Resilience Trajectory / المسار الصحي والمرونة</h2>
-      <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', marginBottom: 16 }}>
-        <span style={{ fontSize: 48, fontWeight: 800, color: '#1e3a8a' }}>{healthspan.index}</span>
-        <span style={{ fontSize: 18, color: '#64748b' }}>Preventive Healthspan Index (0–100)</span>
-        <span style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 20, background: confidenceColor, color: '#fff', fontWeight: 700, fontSize: 14 }}>
-          Signal Confidence: {healthspan.signalConfidence}%
-        </span>
-        <span style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 20, background: tierColor, color: '#fff', fontWeight: 700, fontSize: 14 }}>
-          {healthspan.neuroMetabolicRiskTier}
-        </span>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 16 }}>
-        <div style={{ padding: 12, borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: 12, color: '#64748b' }}>Psychometric Load</div>
-          <div style={{ fontSize: 16, fontWeight: 700 }}>{healthspan.breakdown.psychometricLoad}</div>
+      <section style={{ marginTop: 28 }} aria-labelledby="healthspan-home-title">
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div><h2 id="healthspan-home-title">Your Healthspan & Resilience preview</h2><p style={{ color: '#526078' }}>Synthetic demo data · a screening aid, not a diagnosis</p></div>
+          <span className="demo-badge">Signal confidence {healthspan.signalConfidence}%</span>
         </div>
-        <div style={{ padding: 12, borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: 12, color: '#64748b' }}>Autonomic Stability</div>
-          <div style={{ fontSize: 16, fontWeight: 700 }}>{healthspan.breakdown.autonomicInstability}</div>
+        <div className="demo-grid">
+          <article className="demo-card"><div className="demo-kpi">{healthspan.index}<small style={{ fontSize: 16, color: '#64748b' }}> / 100</small></div><h3>Preventive Healthspan Index</h3><p>{healthspan.neuroMetabolicRiskTier.replaceAll('_', ' ').toLowerCase()}</p><span className="demo-badge">{healthspan.neuroMetabolicRiskTier}</span></article>
+          <article className="demo-card"><div className="demo-kpi">{healthspan.breakdown.psychometricLoad}</div><h3>Psychometric load</h3><p>PHQ-9, GAD-7, SCOFF and 14-day change signals contribute to the composite result.</p></article>
+          <article className="demo-card"><div className="demo-kpi">{healthspan.breakdown.autonomicInstability}</div><h3>Autonomic instability</h3><p>Seven-day RHR, HRV, and sleep-efficiency streams provide optional context.</p></article>
+          <article className="demo-card"><div className="demo-kpi">{healthspan.breakdown.metabolicRisk}</div><h3>Metabolic risk</h3><p>Optional HbA1c, fasting glucose, and systolic BP provide further preventive context.</p></article>
         </div>
-        <div style={{ padding: 12, borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: 12, color: '#64748b' }}>Metabolic Modifier</div>
-          <div style={{ fontSize: 16, fontWeight: 700 }}>{healthspan.breakdown.metabolicRisk}</div>
-        </div>
-      </div>
-      <p style={{ fontSize: 14, color: '#475569', marginBottom: 16 }}>{healthspan.explanation.split('\n\n')[0]}</p>
-      <h3 style={{ margin: '20px 0 10px 0', color: '#1e3a8a' }}>Daily Preventive Micro-Habits / العادات الوقائية اليومية</h3>
-      <ul style={{ display: 'grid', gap: 8, listStyle: 'none', padding: 0 }}>
-        <li style={{ padding: '8px 12px', borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <strong>Sleep cadence:</strong> Consistent bedtime ±30 min, 7–9 hrs, no screens 30 min before sleep
-        </li>
-        <li style={{ padding: '8px 12px', borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <strong>Autonomic breathing:</strong> 4-7-8 box breathing, 2×5 min daily to raise HRV and lower RHR
-        </li>
-        <li style={{ padding: '8px 12px', borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <strong>CBT check-in:</strong> 3-column thought record (situation / thought / balanced response) once daily
-        </li>
-      </ul>
-    </section>
+        <p className="demo-note" style={{ marginTop: 18 }}>{healthspan.explanation.split('\n\n')[1]}</p>
+      </section>
 
-    <nav style={{ marginTop: 24 }}>
-      <a href="/en/calm-mind">Calm Mind</a> · <a href="/en/screeners">Screeners</a> · <a href="/en/safety-plan">Safety plan</a> · <a href="/en/consent">Consent</a> · <a href="/en/appointments">Appointments</a>
-    </nav>
-  </main>;
+      <section style={{ marginTop: 32 }}>
+        <h2>Choose your next step</h2>
+        <div className="demo-grid">
+          <a className="demo-card" href="/en/screeners"><h3>Wellbeing screening</h3><p>Step through PHQ-9 or GAD-7, review your healthspan score, and see emergency support if needed.</p><strong>Start screening →</strong></a>
+          <a className="demo-card" href="/en/calm-mind"><h3>Calm-mind studio</h3><p>Practice box breathing, 5-4-3-2-1 grounding, and short CBT educational exercises.</p><strong>Open Calm Mind →</strong></a>
+          <a className="demo-card" href="/en/safety-plan"><h3>My safety plan</h3><p>Review warning signs, coping strategies, trusted contacts, professionals, and means safety.</p><strong>View Safety Plan →</strong></a>
+          <a className="demo-card" href="/en/consent"><h3>Privacy and consent</h3><p>Choose what can be shared for self-reflection, clinician support, or primary-care interoperability.</p><strong>Manage Consent →</strong></a>
+          <a className="demo-card" href="/en/appointments"><h3>Human care navigation</h3><p>Explore consultation options and understand when to seek qualified human support.</p><strong>View Appointments →</strong></a>
+          <a className="demo-card" href="/en/demo-journey"><h3>Evaluator guide</h3><p>See the full patient-to-clinician-to-governance journey and a six-step presentation script.</p><strong>Open Jury Guide →</strong></a>
+        </div>
+      </section>
+
+      <section style={{ marginTop: 32 }}>
+        <h2>Small habits, visible every day</h2>
+        <div className="demo-grid">
+          <article className="demo-card"><h3>Sleep cadence</h3><p>Keep a consistent bedtime within 30 minutes and create a screen-free wind-down routine.</p></article>
+          <article className="demo-card"><h3>Autonomic breathing</h3><p>Use a short guided breathing session to pause and reconnect with the present moment.</p></article>
+          <article className="demo-card"><h3>CBT check-in</h3><p>Write the situation, your thought, and a balanced alternative. This is education, not therapy or diagnosis.</p></article>
+        </div>
+      </section>
+    </main>
+  );
 }

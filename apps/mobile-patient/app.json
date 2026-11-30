@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "TherapySculpt Patient",
+    "slug": "therapy-sculpt-patient",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f4f7fb",
+    "platforms": ["ios", "android", "web"],
+    "extra": {
+      "patientAppUrl": "http://localhost:3000"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}

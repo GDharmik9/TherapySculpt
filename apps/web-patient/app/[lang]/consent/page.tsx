@@ -53,7 +53,7 @@ export default function Consent() {
       <div style={{ marginTop: 24, padding: 16, background: '#10b981', borderRadius: 8, color: '#fff' }}>
         <strong>Employer & HR Firewall Active / جدار الحماية لصاحب العمل والموارد البشرية نشط</strong>
         <p style={{ margin: '8px 0 0', opacity: 0.9 }}>
-          Your employer or commercial insurer can NEVER view this data. Legal compliance verified.
+          Your employer or commercial insurer is blocked from individual clinical records by the API role firewall. Demo consent is stored only in this browser.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export default function Consent() {
                   cursor: 'pointer'
                 }}
               >
-                {tier.isRevoked ? 'Revoke / إلغاء' : 'Enable / تفعيل'}
+                {tier.isRevoked ? 'Enable / تفعيل' : 'Revoke / إلغاء'}
               </button>
             </div>
             <p style={{ marginTop: 12, color: '#475569', lineHeight: 1.6 }}>

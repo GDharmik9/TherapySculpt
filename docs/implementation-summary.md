@@ -376,3 +376,57 @@ Service can be imported in screeners to auto-fill vitals during assessment.
 - Turborepo build: **14/14 tasks successful**.
 - Patient, clinician, and admin TypeScript checks passed.
 - Admin route returned HTTP 200. Patient/clinician interactive browser verification was not completed because fresh dev instances did not become ready; standalone packaging requires asset-configuration review.
+
+
+## 16. Demo-readiness and mobile-web presentation (2026-11-30)
+
+### Product-story and dashboard work
+- Added `apps/web-patient/app/[lang]/demo-journey/page.tsx`: problem statement, implemented feature inventory, honest integration boundaries, and a six-step jury walkthrough.
+- Replaced near-empty patient and clinician home pages with responsive dashboards containing clear actions and synthetic-data labels.
+- Added shared `demo-shell.css`, viewport metadata, and a Jury Guide link to the evaluator banner.
+
+### Concrete interactions
+- Calm Mind now has actual elapsed-time breathing controls (start/pause/resume/reset), cycle counts, grounding, and CBT content from `therapy-content`.
+- Consent button semantics fixed (enabled → revoke, revoked → enable); unsupported legal-certification wording removed.
+- SOAP consultation now supports controlled fields, browser-local save/restore, and a direct route to the real FHIR export rather than a fake sync action.
+
+### Native/mobile-web demo
+- Added Expo `app.json`, direct root registration, and a usable React Native patient dashboard with score preview, feature links, and emergency support options.
+- Added required Expo web dependencies and Metro runtime/asset/constants packages.
+- Web output uses `single` because the app does not use Expo Router; no unnecessary router dependency was added.
+- `expo.extra.patientAppUrl` makes feature links configurable for a physical phone on the same LAN.
+- Expo export completed successfully and returned HTTP 200 when served on port 3130.
+
+### Verification
+- Patient, clinician, admin, and mobile-patient TypeScript checks passed.
+- Full Turborepo test: **9/9 tasks successful**.
+- Full Turborepo build: **14/14 tasks successful**, 54.993 seconds.
+- `docs/jury-demo-guide.md` provides exact URLs, actions, mobile instructions, and claims that must not be made.
+
+
+## 17. 100-user synthetic demo dataset and Docker seed (2026-11-30)
+
+### Shared data layer
+- Added `packages/demo-data`: deterministic generation of 100 unique synthetic users (96 patients + four staff/governance accounts).
+- Each patient includes a unique display name/ID, region, age band, gender, consent state, PHQ-9/GAD-7/SCOFF scores, Q9 flag, healthspan index/tier/confidence, optional wearable/metabolic values, care tier, and encounter state.
+- Uses existing clinical-core healthspan and Gate 2 calculations. Exactly 24 patients per care tier.
+- Four generator tests cover count/uniqueness, deterministic output, tier distribution, crisis flags, missing data, and audit-target integrity.
+
+### PostgreSQL and API
+- Added idempotent `packages/database/prisma/seed.ts` using the existing schema and SHA-256 audit-chain hashing.
+- Seeded Docker PostgreSQL successfully: 100 users, 96 consents, 96 assessments, 96 encounters, 193 audit records.
+- Added `demo-repository.ts`: PostgreSQL reads with the same deterministic offline fallback, supporting every existing Prisma role.
+- Added Fastify `/demo/summary`, `/demo/users`, `/demo/triage`, and `/demo/audit` with search, tier filtering, and pagination. Employer/HR/insurer requests still return HTTP 403.
+
+### UI wiring
+- Clinician triage now loads all 96 patients with eight-per-page navigation, search, tier filters, consent/healthspan details, SLA timers, and acknowledgment state.
+- Admin audit now loads all 193 events with 25-per-page navigation, filters, stored database hashes, and a stored-chain verifier. Offline mode retains deterministic local chain generation.
+- Unique patient display names are enriched from the demo profile because the existing Prisma User schema has no display-name column; no destructive migration was added.
+
+### Verification
+- Live API summary returned 100 users and 24 patients per tier; triage filtering/search and 193 audit events verified.
+- Clinician triage and admin audit routes returned HTTP 200 with the seeded API.
+- Four audit-chain tests pass, including stored hash input verification and altered-target rejection.
+- Full Turborepo test: **11/11 tasks successful**.
+- Full Turborepo build: **15/15 tasks successful**, 38.24 seconds.
+- Exact Docker/seed/startup instructions and jury actions are in `docs/jury-demo-guide.md`.
