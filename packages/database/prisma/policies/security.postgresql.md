@@ -1,3 +1,21 @@
+## Current application integration boundary
+
+The demo repository reads seeded Prisma models and constructs its audit response from stored hashes. The UI can verify those chains, but this policy artifact is not automatically executed by `db push`, seed, Docker startup, or Azure scripts.
+
+Current Docker/Azure preparation does not make this SQL active. Apply it only through reviewed migrations with application role/session integration, backup/retention procedures, and employer/HR/insurer negative tests.
+### Shared application infrastructure (2026-11-30)
+
+- Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.
+- `packages/ui-kit/src/demo-urls.ts` centralizes public URLs; Patient hosts `/en/corporate` and Expo web at `/mobile/`.
+- Prisma/PostgreSQL provides persistence; `packages/demo-data` provides deterministic offline fallback.
+- Clinical scoring/crisis decisions remain deterministic; demo links are not authentication.
+
+---
+
+## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # PostgreSQL security policy artifact
 
 This is the reviewed PostgreSQL policy source. It is intentionally not wired into Prisma migrations. Apply only after DBA, security, and clinical compliance review.

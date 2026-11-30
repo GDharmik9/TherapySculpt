@@ -1,3 +1,32 @@
+## Current jury infrastructure and entry points
+
+| Surface | Local development URL |
+|---|---|
+| Corporate website | http://localhost:3000/en/corporate |
+| Patient | http://localhost:3000/en |
+| Clinician | http://localhost:3101/en/triage-board |
+| Governance | http://localhost:3103/en/audit-ledger |
+| Mobile companion | http://localhost:3000/mobile/ |
+| API summary | http://localhost:4000/demo/summary |
+
+The three `dev` scripts pin these ports. Start each portal and the API separately. Set `DATABASE_URL` before starting the API for PostgreSQL-backed data; otherwise it intentionally reports `OFFLINE_DEMO`.
+
+Docker preview uses **3000/3001/3002**. Patient serves `/mobile/` directly, so a separate Python mobile preview is no longer required. See `setup/demo-deployment.md` for current Docker/Azure instructions.
+
+Latest verified baseline: **11/11 tests, 15/15 builds, four production images, and 100 synthetic users**.
+### Shared application infrastructure (2026-11-30)
+
+- Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.
+- `packages/ui-kit/src/demo-urls.ts` centralizes public URLs; Patient hosts `/en/corporate` and Expo web at `/mobile/`.
+- Prisma/PostgreSQL provides persistence; `packages/demo-data` provides deterministic offline fallback.
+- Clinical scoring/crisis decisions remain deterministic; demo links are not authentication.
+
+---
+
+## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # TherapySculpt — Jury Demo Guide (BUILD 2036)
 
 ## 100-user local demo dataset

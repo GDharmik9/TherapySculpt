@@ -1,3 +1,24 @@
+## Current application infrastructure
+
+TherapySculpt now has a corporate product website, three distinct portals, an Expo patient companion, Fastify demo API, and repeatable 100-user synthetic dataset. Commit `40d8dea` prepared it for deployment.
+
+Verification passed **11/11 test tasks**, **15/15 production build tasks**, and all four application Docker image builds. The dataset has **100 users, 96 patients, 193 audit events, and 24 patients per tier**.
+
+Use `docs/jury-demo-guide.md` for evaluation and `docs/setup/demo-deployment.md` for Docker/Azure. The mobile entry point is **`/mobile/` on the Patient portal**.
+### Shared application infrastructure (2026-11-30)
+
+- Patient `apps/web-patient` (local **3000**), Clinician `apps/web-clinician` (**3101**), Governance `apps/web-admin` (**3103**), and Fastify API (**4000**).
+- Docker preview uses **3000/3001/3002**; `packages/ui-kit/src/demo-urls.ts` centralizes environment-driven portal/API/corporate/mobile URLs.
+- Patient includes `/en/corporate`, `/en/demo-journey`, and the packaged Expo web companion at `/mobile/`.
+- Prisma/PostgreSQL provides persistence when configured; `packages/demo-data` provides the identical deterministic offline dataset.
+- Clinical scoring and crisis precedence remain deterministic in `packages/clinical-core`; demo persona links are not authentication.
+
+---
+
+## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # TherapySculpt
 
 TherapySculpt is a challenge/demo scaffold for a UAE-localized stepped-care mental-wellbeing platform. It combines calm-mind content, deterministic screening, clinician triage, consented FHIR exchange, and a hard-coded crisis safety gate.

@@ -1,3 +1,42 @@
+## Current infrastructure addendum (2026-11-30)
+
+### Application surfaces and navigation
+
+- Added distinct Patient, Clinician, and Governance headers and a corporate/product website.
+- General interface labels are English-first; Arabic clinical screening and crisis support remain.
+- Centralized public URLs in `packages/ui-kit/src/demo-urls.ts`.
+- Development uses **3000, 3101, 3103**; Docker preview uses **3000, 3001, 3002**.
+- Preserved evaluator navigation and six-step jury journey using synthetic identities only.
+
+### Deployment and mobile
+
+- Standalone packaging explicitly includes public/static assets.
+- Patient packages and serves the Expo web companion at `/mobile/`.
+- API CORS is configurable; Azure scripts receive actual public portal origins.
+- Docker/Azure builds receive cross-app public URLs at build time.
+- Added `setup/demo-deployment.md`; historical plans are archived.
+
+### Verification evidence
+
+- **11/11 test tasks** and **15/15 production build tasks** passed.
+- All four application Docker images built; main routes returned HTTP 200.
+- Mobile runtime and urgent-support disclosure passed.
+- Deployment commit **`40d8dea`**; no new Azure resources were deployed during verification.
+
+The production limitations in earlier sections still apply.
+### Shared application infrastructure (2026-11-30)
+
+- Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.
+- `packages/ui-kit/src/demo-urls.ts` centralizes public URLs; Patient hosts `/en/corporate` and Expo web at `/mobile/`.
+- Prisma/PostgreSQL provides persistence; `packages/demo-data` provides deterministic offline fallback.
+- Clinical scoring/crisis decisions remain deterministic; demo links are not authentication.
+
+---
+
+## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # TherapySculpt implementation summary
 
 **Status:** challenge/demo scaffold completed with additive enhancements  

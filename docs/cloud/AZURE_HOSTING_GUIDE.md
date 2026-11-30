@@ -1,3 +1,28 @@
+## Current deployment configuration and verification
+
+Latest preparation preserves the UAE North target while correcting packaging and navigation:
+
+- Standalone images explicitly include public/static assets.
+- Patient serves the Expo companion at **`/mobile/`**.
+- Public Patient, Clinician, Admin, corporate, and API URLs are build-time inputs.
+- Deployment scripts set CORS to actual public portal origins.
+- PowerShell output no longer prints full PostgreSQL or Redis secrets.
+
+All four production Docker images built and primary routes were smoke-tested. No new Azure resources were deployed. Treat older hard-coded FQDNs below as historical examples and retrieve current FQDNs from Azure. Follow `../setup/demo-deployment.md` before running scripts.
+### Shared application infrastructure (2026-11-30)
+
+- Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.
+- `packages/ui-kit/src/demo-urls.ts` centralizes environment-driven public URLs.
+- Patient hosts `/en/corporate`, `/en/demo-journey`, and Expo web at `/mobile/`.
+- Prisma/PostgreSQL provides persistence; `packages/demo-data` provides deterministic offline fallback.
+- Clinical scoring/crisis decisions remain deterministic; demo links are not authentication.
+
+---
+
+## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # TherapySculpt - Enterprise Azure UAE North Operator & Hosting Guide
 
 This guide provides end-to-end operational instructions for deploying and maintaining the **TherapySculpt** monorepo application on Microsoft Azure in the **UAE North (`uaenorth`)** region.

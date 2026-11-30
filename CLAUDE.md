@@ -1,3 +1,13 @@
+## Current engineering and infrastructure directives
+
+Preserve the corporate site, distinct portal headers, environment-driven navigation, packaged Expo companion, and Docker/Azure scripts. Do not reintroduce hard-coded production localhost URLs.
+
+Clinical translation support remains intact even though general interface labels are English-first. Body-level hydration suppression is limited to browser-extension attributes; do not hide broader rendering errors.
+
+Documentation updates must retain earlier content under `## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # TherapySculpt engineering directives
 
 - Keep `packages/clinical-core` pure and deterministic. Never use an LLM to calculate scores or risk tiers.

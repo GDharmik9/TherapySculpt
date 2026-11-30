@@ -1,3 +1,23 @@
+## Current verified deployment baseline
+
+This guide reflects commit **`40d8dea`**. Verification completed with **11/11 test tasks**, **15/15 production build tasks**, and successful Patient/Clinician/Admin/API Docker image builds. Container routes and Patient-hosted `/mobile/` were smoke-tested.
+
+Development uses **3000/3101/3103**; Docker preview uses **3000/3001/3002**. Portal/API/corporate/mobile URLs are centralized in `packages/ui-kit/src/demo-urls.ts` and supplied through environment variables.
+
+Azure scripts pass public URLs/CORS origins and no longer print connection secrets in PowerShell output. They were syntax-checked, but no new Azure deployment was executed during verification.
+### Shared application infrastructure (2026-11-30)
+
+- Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.
+- `packages/ui-kit/src/demo-urls.ts` centralizes public URLs; Patient hosts `/en/corporate` and Expo web at `/mobile/`.
+- Prisma/PostgreSQL provides persistence; `packages/demo-data` provides deterministic offline fallback.
+- Clinical scoring/crisis decisions remain deterministic; demo links are not authentication.
+
+---
+
+## Previous version
+
+_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+
 # Demo deployment guide
 
 This guide prepares the **synthetic-data evaluation demo** for a Docker host or Azure Container Apps. It is not approval for clinical production use. Do not use real patient data until the clinical, privacy, security, authentication, and integration controls in `docs/cloud/deployment-checklist.md` are implemented and reviewed.
