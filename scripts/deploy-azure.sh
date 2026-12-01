@@ -233,10 +233,7 @@ success "Azure Managed Redis ready. REDIS_URL configured."
 # ------------------------------------------------------------------------------
 info "Running Prisma database migrations against Azure PostgreSQL Flexible Server..."
 if command -v pnpm &>/dev/null; then
-  DATABASE_URL="${DATABASE_URL}" pnpm --filter @therapy-sculpt/database prisma migrate deploy || {
-    warn "Prisma migrate deploy encountered a non-fatal warning; attempting db push..."
-    DATABASE_URL="${DATABASE_URL}" pnpm --filter @therapy-sculpt/database prisma db push --skip-generate || true
-  }
+  DATABASE_URL="${DATABASE_URL}" pnpm --dir packages/database run db:push -- --skip-generate
   success "Prisma schema synchronized with Azure PostgreSQL."
 else
   warn "pnpm is not found in PATH; skipping local migration execution. Ensure GitHub Actions runs migration."

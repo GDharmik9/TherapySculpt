@@ -116,7 +116,7 @@ Write-Host "[SUCCESS] Azure Managed Redis Ready: ${redisHost}:${redisPort}" -For
 # 7. Run Prisma Migrations
 Write-Host "[INFO] Running Prisma migrations against Azure PostgreSQL..." -ForegroundColor Cyan
 $env:DATABASE_URL = $databaseUrl
-pnpm --filter @therapy-sculpt/database prisma migrate deploy
+pnpm --dir packages/database run db:push -- --skip-generate
 
 # 8. Setup Container Apps Environment
 Write-Host "[INFO] Configuring Container Apps Environment..." -ForegroundColor Cyan

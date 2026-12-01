@@ -52,36 +52,68 @@ export function AppHeader({
   return (
     <header
       className={`app-header app-header-${app}`}
-      style={{ background: copy.color }}
+      style={{
+        background: copy.color,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 10,
+        padding: '10px 16px',
+      }}
     >
-      <a
-        href={copy.home}
-        className="app-brand"
-        aria-label={`${copy.name} home`}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          width: '100%',
+          flexWrap: 'wrap',
+        }}
       >
-        <span className="app-brand-mark">TS</span>
-        <span>
-          <strong>{copy.name}</strong>
-          <small>{copy.description}</small>
-        </span>
-      </a>
-
-      <DemoPersonaSwitcher
-        locale={locale}
-        patientAppUrl={patientAppUrl || appUrls.patient}
-        clinicianAppUrl={clinicianAppUrl || appUrls.clinician}
-        adminAppUrl={adminAppUrl || appUrls.admin}
-        backgroundColor={copy.color}
-      />
-      <div className="app-header-actions">
-        {actions}
+        <a
+          href={copy.home}
+          className="app-brand"
+          aria-label={`${copy.name} home`}
+          style={{
+            textDecoration: 'none',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <span className="app-brand-mark">TS</span>
+          <span>
+            <strong>{copy.name}</strong>
+            <br />
+            <small>{copy.description}</small>
+          </span>
+        </a>
         <a
           href={corporateLink}
           className="app-corporate-link"
+          style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}
         >
           Corporate Website
         </a>
       </div>
+      <div>
+        <DemoPersonaSwitcher
+          locale={locale}
+          patientAppUrl={patientAppUrl || appUrls.patient}
+          clinicianAppUrl={clinicianAppUrl || appUrls.clinician}
+          adminAppUrl={adminAppUrl || appUrls.admin}
+          backgroundColor={copy.color}
+        />
+      </div>
+
+      {actions && (
+        <div
+          style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}
+        >
+          {actions}
+        </div>
+      )}
     </header>
   );
 }

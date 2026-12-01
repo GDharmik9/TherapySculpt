@@ -50,10 +50,60 @@ a.demo-card:hover { transform: translateY(-2px); border-color: #2563eb; }
 }
 
 @media (max-width: 640px) {
+  .app-header {
+    padding: 10px 14px !important;
+    gap: 8px !important;
+    align-items: flex-start !important;
+  }
+  .app-brand strong { font-size: 1.05rem; }
+  .app-brand small { font-size: .7rem; }
+  .app-brand-mark { width: 36px; height: 36px; }
+  .app-corporate-link {
+    padding: 7px 9px;
+    font-size: .72rem;
+    margin-left: 0 !important;
+    width: auto;
+  }
+  .app-header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
   .demo-page { padding: 20px 14px 40px; }
   .demo-hero { border-radius: 18px; padding: 24px 20px; }
   .demo-grid { grid-template-columns: 1fr; gap: 12px; }
   .demo-card { padding: 18px; }
   .demo-button { width: 100%; }
   .demo-steps > li { padding-left: 54px; }
+  .DemoPersonaSwitcher nav, .app-header nav {
+    padding: 6px 12px !important;
+  }
+  .DemoPersonaSwitcher nav a, .app-header nav a {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    min-height: 40px !important;
+  }
+  .DemoPersonaSwitcher small, .app-header small {
+    font-size: 10px !important;
+    padding: 0 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 8px 12px !important;
+  }
+  .app-brand strong { font-size: 1rem; }
+  .app-brand small { font-size: .65rem; display: none; }
+  .app-corporate-link {
+    padding: 6px 8px;
+    font-size: .7rem;
+  }
+  .DemoPersonaSwitcher nav {
+    padding: 5px 10px !important;
+  }
+  .DemoPersonaSwitcher nav a {
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+    min-height: 36px !important;
+  }
 }

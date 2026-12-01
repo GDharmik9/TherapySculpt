@@ -9,7 +9,6 @@ export interface DemoPersona {
   label: { en: string; ar: string };
   email: string;
   role: 'PATIENT' | 'TRIAGE_NURSE' | 'CLINICIAN' | 'ADMIN';
-  appBaseUrl: string;
   path: string;
 }
 
@@ -20,7 +19,6 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     label: { en: 'Patient', ar: 'Patient' },
     email: 'patient.demo@therapysculpt.in',
     role: 'PATIENT',
-    appBaseUrl: 'http://localhost:3000',
     path: '/screeners',
   },
   {
@@ -28,7 +26,6 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     label: { en: 'Triage Nurse', ar: 'Triage Nurse' },
     email: 'nurse.triage@telemanas.gov.in',
     role: 'TRIAGE_NURSE',
-    appBaseUrl: 'http://localhost:3101',
     path: '/triage-board',
   },
   {
@@ -36,7 +33,6 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     label: { en: 'Family GP', ar: 'Family GP' },
     email: 'doctor.gp@ayushman.gov.in',
     role: 'CLINICIAN',
-    appBaseUrl: 'http://localhost:3101',
     path: '/comorbidity-brief',
   },
   {
@@ -44,7 +40,6 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     label: { en: 'Audit Ledger', ar: 'Audit Ledger' },
     email: 'admin.audit@dpdp.gov.in',
     role: 'ADMIN',
-    appBaseUrl: 'http://localhost:3103',
     path: '/audit-ledger',
   },
 ];
@@ -115,7 +110,7 @@ export function DemoPersonaSwitcher({
   };
 
   return (
-    <nav
+    <div
       dir="ltr"
       aria-label="Evaluator demo personas"
       style={{
@@ -125,24 +120,39 @@ export function DemoPersonaSwitcher({
         background: `${backgroundColor}`,
         color: '#f8fafc',
         borderBottom: '1px solid #334155',
-        padding: '10px 16px',
+        padding: '8px 16px',
       }}
     >
       <div
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
-          gap: 12,
-          alignItems: 'center',
-          justifyContent: 'space-between',
+          flexDirection: 'column',
+          gap: 10,
           maxWidth: 1200,
           margin: '0 auto',
+          width: '100%',
         }}
       >
-        <strong style={{ fontSize: 13, color: '#fda4af' }}>
-          BUILD 2036 · Evaluator Sandbox
-        </strong>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            flexWrap: 'wrap',
+          }}
+        >
+          <strong style={{ fontSize: 12, color: '#fda4af' }}>
+            BUILD 2036 · Evaluator Sandbox
+          </strong>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 6,
+            justifyContent: 'center',
+          }}
+        >
           <DemoJourneyLink
             locale={locale}
             patientAppUrl={patientAppUrl}
@@ -155,11 +165,16 @@ export function DemoPersonaSwitcher({
               style={{
                 color: '#e2e8f0',
                 background: '#1e293b',
-                padding: '7px 10px',
-                borderRadius: 6,
+                padding: '8px 12px',
+                minHeight: 44,
+                borderRadius: 8,
                 textDecoration: 'none',
-                fontSize: 12,
+                fontSize: 13,
+                fontWeight: 600,
                 border: '1px solid #475569',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
               }}
             >
               {persona.label[locale]}
@@ -174,11 +189,12 @@ export function DemoPersonaSwitcher({
           margin: '6px auto 0',
           color: '#94a3b8',
           fontSize: 11,
+          lineHeight: 1.4,
         }}
       >
         Synthetic demo data only — navigation does not authenticate users or
         grant clinical-data access.
       </small>
-    </nav>
+    </div>
   );
 }

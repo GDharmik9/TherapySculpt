@@ -44,8 +44,8 @@ export default function CorporateWebsite() {
         <p className="demo-story">Our evaluation dataset contains 96 synthetic patients and four staff/governance accounts, with 24 patients in each care tier, consent states, assessments, encounters, and 193 audit events. Use it to test search, filtering, triage, consent, and audit behavior.</p>
         <div className="demo-grid">
           <a className="demo-card" href="/en/screeners?demo=PATIENT"><h3>Patient experience</h3><p>Screening, resilience guidance, calm-mind tools, and regional crisis support.</p><strong>Open Patient App →</strong></a>
-          <a className="demo-card" href="http://localhost:3101/en/triage-board?demo=TRIAGE_NURSE"><h3>96-patient triage queue</h3><p>Search, filter by care tier, and inspect individual SLA and consent states.</p><strong>Open Clinician Workstation →</strong></a>
-          <a className="demo-card" href="http://localhost:3103/en/audit-ledger?demo=AUDITOR"><h3>193-event governance ledger</h3><p>Filter synthetic consent, crisis, and employer-block events, then verify the hash chain.</p><strong>Open Governance Admin →</strong></a>
+          <a className="demo-card" href={`${clinician}/en/triage-board?demo=TRIAGE_NURSE`}><h3>96-patient triage queue</h3><p>Search, filter by care tier, and inspect individual SLA and consent states.</p><strong>Open Clinician Workstation →</strong></a>
+          <a className="demo-card" href={`${admin}/en/audit-ledger?demo=AUDITOR`}><h3>193-event governance ledger</h3><p>Filter synthetic consent, crisis, and employer-block events, then verify the hash chain.</p><strong>Open Governance Admin →</strong></a>
         </div>
         <div className="demo-actions"><a className="demo-button" href="/en/demo-journey">Follow the six-step jury guide</a><a className="demo-button secondary" href={mobilePreviewUrl}>Open mobile patient preview</a><a className="demo-button secondary" href={demoSummaryUrl}>View demo data summary</a></div>
       </section>
@@ -58,6 +58,17 @@ export default function CorporateWebsite() {
           <article className="demo-card"><h3>Deployable demo architecture</h3><p>PostgreSQL/Prisma, Fastify, Next.js, Expo mobile companion, and offline deterministic fallback. Docker seeding makes local evaluation repeatable.</p></article>
         </div>
         <p className="demo-note" style={{ marginTop: 24 }}>Evaluation notice: this is a hackathon/demo implementation, not a certified medical device, production EMR, or live ABDM/HIE integration. Real-world deployment requires clinical, legal, privacy, security, and local regulatory review.</p>
+      </section>
+
+      <section style={{ marginTop: 36 }}>
+        <h2>Jury Review & Evaluator Guide</h2>
+        <p className="demo-story">A six-step presentation path for the TiE Global Summit 2036 evaluators, covering the complete patient-to-clinician-to-governance journey.</p>
+        <div className="demo-grid">
+          <a className="demo-card" href="/en/demo-journey"><h3>Six-step demo script</h3><p>Consumer wellbeing → safety intervention → triage alert → stepped clinical care → comorbidity brief → statutory governance.</p><strong>Open Jury Guide →</strong></a>
+          <a className="demo-card" href="/en/screeners?demo=PATIENT"><h3>Patient Persona — Score 54.2 (Tier 3)</h3><p>Tier 3 moderate-risk patient with synthetic PHQ-9, GAD-7, and healthspan data.</p><strong>Start Patient Demo →</strong></a>
+          <a className="demo-card" href={`${clinician}/en/triage-board?demo=TRIAGE_NURSE`}><h3>Triage Nurse Persona</h3><p>Active Tier 4 crisis alert with 15-minute SLA timer and 96-patient queue.</p><strong>Open Triage Board →</strong></a>
+          <a className="demo-card" href={`${admin}/en/audit-ledger?demo=AUDITOR`}><h3>Auditor Persona</h3><p>25-year SHA-256 tamper-evident audit ledger with cryptographic verification badges.</p><strong>Open Audit Ledger →</strong></a>
+        </div>
       </section>
     </main>
   );
