@@ -110,7 +110,7 @@ export function DemoPersonaSwitcher({
   };
 
   return (
-    <div
+    <nav
       dir="ltr"
       aria-label="Evaluator demo personas"
       style={{
@@ -195,6 +195,6 @@ export function DemoPersonaSwitcher({
         Synthetic demo data only — navigation does not authenticate users or
         grant clinical-data access.
       </small>
-    </div>
+    </nav>
   );
 }

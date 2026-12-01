@@ -56,7 +56,6 @@ export function AppHeader({
         background: copy.color,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-start',
         gap: 10,
         padding: '10px 16px',
       }}
@@ -64,40 +63,35 @@ export function AppHeader({
       <div
         style={{
           display: 'flex',
+          justifyContent: 'space-between',
           alignItems: 'center',
           gap: 12,
           width: '100%',
           flexWrap: 'wrap',
         }}
       >
-        <a
-          href={copy.home}
-          className="app-brand"
-          aria-label={`${copy.name} home`}
-          style={{
-            textDecoration: 'none',
-            color: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <span className="app-brand-mark">TS</span>
-          <span>
-            <strong>{copy.name}</strong>
-            <br />
-            <small>{copy.description}</small>
-          </span>
-        </a>
-        <a
-          href={corporateLink}
-          className="app-corporate-link"
-          style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}
-        >
-          Corporate Website
-        </a>
-      </div>
-      <div>
+        <div>
+          {' '}
+          <a
+            href={copy.home}
+            className="app-brand"
+            aria-label={`${copy.name} home`}
+            style={{
+              textDecoration: 'none',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <span className="app-brand-mark">TS</span>
+            <span>
+              <strong>{copy.name}</strong>
+              <small>{copy.description}</small>
+            </span>
+          </a>
+        </div>
+
         <DemoPersonaSwitcher
           locale={locale}
           patientAppUrl={patientAppUrl || appUrls.patient}
@@ -105,8 +99,17 @@ export function AppHeader({
           adminAppUrl={adminAppUrl || appUrls.admin}
           backgroundColor={copy.color}
         />
-      </div>
 
+        <div>
+          <a
+            href={corporateLink}
+            className="app-corporate-link"
+            style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}
+          >
+            Corporate Website
+          </a>
+        </div>
+      </div>
       {actions && (
         <div
           style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}
