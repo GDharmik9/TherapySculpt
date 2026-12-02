@@ -1,38 +1,47 @@
-## Documentation infrastructure
+# TherapySculpt Documentation
 
-Active documentation covers the corporate website, three portals, synthetic-data API, packaged mobile companion, Docker preview, and Azure preparation. Historical prompts and superseded plans are under `docs/archive/historical-planning/`.
+| | |
+|---|---|
+| **Status** | Active |
+| **Version** | 2026-11-30 (BUILD 2036) |
+| **Owner** | TherapySculpt Engineering |
+| **Classification** | Demo / Challenge Implementation |
 
-Primary paths are `jury-demo-guide.md`, `implementation-summary.md`, `setup/local-development.md`, and `setup/demo-deployment.md`. Updated project Markdown files retain earlier content below `## Previous version
+---
 
-_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+## Overview
 
-# TherapySculpt documentation
+TherapySculpt is a preventive-care and stepped-care demonstration platform built as a pnpm/Turborepo monorepo. It provides deterministic clinical scoring, regional crisis routing, consent-governed data sharing, and verifiable audit logging for jury evaluation and hackathon demonstration.
 
-TherapySculpt is a challenge/demo preventive-care and stepped-care platform. These documents describe the current implementation, evaluation workflow, safety boundaries, and deferred production integrations. They are not clinical, legal, security, or deployment certification.
+**Important:** These documents describe a challenge/demo implementation. They are not clinical validation reports, legal certifications, security attestations, or production-readiness approvals.
 
-## Start here
+## Start Here
 
-- **[Jury demo guide](jury-demo-guide.md):** live portal URLs, corporate website, 100-user dataset, mobile preview, and six-step demonstration.
-- **[Implementation summary](implementation-summary.md):** consolidated implementation history, architecture, limitations, and verification evidence.
-- **[Local development](setup/local-development.md):** workspace setup and development commands.
-- **[Demo deployment guide](setup/demo-deployment.md):** Docker preview, Azure Container Apps preparation, environment configuration, and production boundaries.
+| Document | Purpose |
+|---|---|
+| **[Jury Demo Guide](jury-demo-guide.md)** | Live portal URLs, corporate website, 100-user dataset, mobile preview, and six-step demonstration script |
+| **[Implementation Summary](implementation-summary.md)** | Consolidated implementation history, architecture, limitations, and verification evidence |
+| **[Local Development](setup/local-development.md)** | Workspace setup, environment configuration, and development commands |
+| **[Demo Deployment Guide](setup/demo-deployment.md)** | Docker preview, Azure Container Apps preparation, environment configuration, and production boundaries |
 
-## Current documentation
+## Documentation Structure
 
 | Area | Purpose |
 |---|---|
-| `architecture/` | System design and design constraints |
-| `frontend/`, `backend/`, `data/` | Implementation guidance |
+| `architecture/` | High-level and low-level system design |
+| `frontend/` | Patient, clinician, and admin frontend conventions |
+| `backend/` | API server and worker service guidance |
+| `data/` | Data models, consent, audit, and FHIR guidance |
 | `setup/` | Local setup and environment reference |
-| `cloud/` | UAE deployment planning and checklist |
+| `cloud/` | UAE deployment planning and Azure checklist |
 | `security/` | Compliance posture and threat model |
-| `operations/` | Runbooks and observability |
-| `decisions/` | Architecture decision records |
+| `operations/` | Runbooks and observability guidance |
+| `decisions/` | Architecture decision records (ADRs) |
 | `requirements/` | Coverage and historical-requirement traceability |
 | `not-using/` | Deliberately deferred capabilities |
 | `archive/` | Historical planning, superseded documents, and generated artifacts |
 
-## Archive policy
+## Archive Policy
 
 Superseded material is retained rather than deleted. Historical mission prompts, planning notes, and phase instructions are in [`archive/historical-planning/`](archive/historical-planning/); they are historical context, not current requirements or completion evidence. See [`archive/README.md`](archive/README.md) for provenance.
 

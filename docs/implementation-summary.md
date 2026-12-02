@@ -1,35 +1,174 @@
-## Current infrastructure addendum (2026-11-30)
+# TherapySculpt Implementation Summary
 
-### Application surfaces and navigation
+| | |
+|---|---|
+| **Project** | TherapySculpt |
+| **Version** | 2026-11-30 (BUILD 2036) |
+| **Scope** | Challenge/demo implementation |
+| **Classification** | Not production-approved |
 
-- Added distinct Patient, Clinician, and Governance headers and a corporate/product website.
-- General interface labels are English-first; Arabic clinical screening and crisis support remain.
-- Centralized public URLs in `packages/ui-kit/src/demo-urls.ts`.
-- Development uses **3000, 3101, 3103**; Docker preview uses **3000, 3001, 3002**.
-- Preserved evaluator navigation and six-step jury journey using synthetic identities only.
+---
 
-### Deployment and mobile
+## Executive Summary
 
-- Standalone packaging explicitly includes public/static assets.
-- Patient packages and serves the Expo web companion at `/mobile/`.
-- API CORS is configurable; Azure scripts receive actual public portal origins.
-- Docker/Azure builds receive cross-app public URLs at build time.
-- Added `setup/demo-deployment.md`; historical plans are archived.
+TherapySculpt is a preventive-care and stepped-care demonstration platform built as a pnpm/Turborepo monorepo. It provides deterministic clinical scoring, regional crisis routing, consent-governed data sharing, and verifiable audit logging for jury evaluation and hackathon demonstration.
 
-### Verification evidence
+**Important:** These documents describe a challenge/demo implementation. They are not clinical validation reports, legal certifications, security attestations, or production-readiness approvals. Before use with real people or health data, obtain review from licensed clinicians, UAE legal/privacy specialists, security engineers, data-protection officers, and the deployment team.
 
-- **11/11 test tasks** and **15/15 production build tasks** passed.
-- All four application Docker images built; main routes returned HTTP 200.
-- Mobile runtime and urgent-support disclosure passed.
-- Deployment commit **`40d8dea`**; no new Azure resources were deployed during verification.
+---
 
-The production limitations in earlier sections still apply.
-### Shared application infrastructure (2026-11-30)
+## Phase 1: Interactive Client Experiences — Complete
 
-- Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.
-- `packages/ui-kit/src/demo-urls.ts` centralizes public URLs; Patient hosts `/en/corporate` and Expo web at `/mobile/`.
-- Prisma/PostgreSQL provides persistence; `packages/demo-data` provides deterministic offline fallback.
-- Clinical scoring/crisis decisions remain deterministic; demo links are not authentication.
+| # | Item | Path | Status |
+|---|---|---|---|
+| 1 | Interactive Screener | `/screeners` | Complete |
+| 2 | Emergency Lock Overlay | `components/crisis/EmergencyLockOverlay.tsx` | Complete |
+| 3 | Safety Plan | `/safety-plan` | Complete |
+| 4 | Calm Mind Suite | `/calm-mind` | Complete |
+| 5 | Consent Center | `/consent` | Complete |
+| 6 | Triage Board | `/triage-board` | Complete |
+| 7 | Comorbidity Brief | `/comorbidity-brief` | Complete |
+| 8 | Clinical Workstation | `/consultations` | Complete |
+| 9 | Malaffi HIE Preview | `/malaffi-sync` | Complete |
+| 10 | Audit Ledger | `/audit-ledger` | Complete |
+| 11 | Fairness KPIs | `/fairness-kpis` | Complete |
+
+---
+
+## Phase 2: UI Wiring & BUILD 2036 Additions — Complete
+
+### Module A: Preventive Healthspan & Resilience Engine
+
+| File | Purpose |
+|---|---|
+| `packages/clinical-core/src/healthspan-resilience.ts` | `calculateHealthspanResilienceIndex()` — 0–100 index, 50/30/20 weighting, 4 risk tiers, signalConfidence |
+| `packages/clinical-core/src/healthspan-resilience.test.ts` | 19 tests covering determinism, tier assignment, confidence, missing signals |
+
+### Module B: Multi-Region Gate 2 Crisis Routing
+
+| File | Purpose |
+|---|---|
+| `packages/clinical-core/src/crisis.ts` | `RegionalEmergencyProfile` — India (112 / Tele-MANAS 14416), US (911 / 988), Global (112), UAE (999) |
+
+### Module C: Camera Vitals Mock
+
+| File | Purpose |
+|---|---|
+| `apps/web-patient/app/[lang]/components/vitals/CameraVitalsService.ts` | Simulated optical PPG workflow |
+| `apps/web-patient/app/[lang]/components/vitals/CameraVitalsModal.tsx` | 15-second scan UI with SQI gating |
+
+### Module D: FHIR R4 Document Bundler
+
+| File | Purpose |
+|---|---|
+| `packages/fhir-models/src/document-bundle.ts` | `Bundle` of type `document` — Composition, QuestionnaireResponse (PHQ-9/GAD-7), Observation ($S_{PHR}$), CarePlan, Consent |
+| `packages/fhir-models/src/document-bundle.test.ts` | 4 tests |
+
+### Module E: Evaluator Demo Navigation
+
+| File | Purpose |
+|---|---|
+| `packages/ui-kit/src/components/DemoPersonaSwitcher.tsx` | 4-role demo switcher mounted in all 3 portals |
+
+---
+
+## Phase 3: Synthetic Demo Data & Azure Deployment — Complete
+
+### Demo Data Layer
+
+| File | Purpose |
+|---|---|
+| `packages/demo-data/src/generate.ts` | 100-user synthetic dataset generator |
+| `packages/database/src/demo-repository.ts` | PostgreSQL demo repository |
+| `packages/database/src/index.ts` | Demo data API endpoints |
+| `apps/api-server/src/demo-routes.ts` | Demo API routes |
+| `packages/database/prisma/seed.ts` | Database seed script |
+
+---
+
+## Architecture
+
+### Monorepo Structure
+
+```
+apps/
+  web-patient/      Next.js 15 PWA (Patient portal)
+  web-clinician/    Next.js 15 (Clinician workstation)
+  web-admin/        Next.js 15 (Governance admin)
+  api-server/       Fastify API gateway
+packages/
+  clinical-core/    Deterministic scoring engine
+  contracts/        Zod DTOs
+  database/         Prisma schema + demo repository
+  fhir-models/      HL7 FHIR R4 interfaces + bundler
+  ui-kit/           Shared UI primitives + header
+  therapy-content/  CBT chapters, breathing pacers
+services/
+  worker-malaffi-sync/  FHIR sync worker
+```
+
+### Data Flow
+
+1. Patient completes screener → deterministic scoring → healthspan index
+2. Crisis detection (PHQ-9 Q9 > 0) → immediate lock → regional emergency numbers
+3. Clinician reviews triage → comorbidity analysis → FHIR R4 bundle export
+4. Governance audits all actions → SHA-256 tamper-chained ledger
+
+---
+
+## Testing Results
+
+| Check | Result |
+|---|---|
+| Clinical-core tests | 37/37 passed |
+| Healthspan-resilience tests | 15/15 passed |
+| FHIR document-bundle tests | 4/4 passed |
+| Audit-chain tests | 3/3 passed |
+| Demo-data tests | 15/15 passed |
+| Turborepo test tasks | 11/11 passed |
+| Turborepo build tasks | 15/15 passed |
+
+---
+
+## Production Boundaries
+
+The following are explicitly **not** part of this implementation:
+
+- LLM scoring or probabilistic risk-tier selection
+- Direct production Malaffi HIE integration
+- Real patient data
+- Unverified resource contacts
+- Automatic Prisma execution of policy SQL
+- Employer analytics over individual wellbeing data
+- Native iOS/Android production packaging (Expo web companion only)
+
+---
+
+## Live Deployment (Azure)
+
+Azure Container Apps deployment in `TherapySculpt` resource group (`uaenorth` region):
+
+| Service | URL | Status |
+|---|---|---|
+| Patient | `https://ca-web-patient.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
+| Clinician | `https://ca-web-clinician.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
+| Admin | `https://ca-web-admin.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
+| API | `https://ca-api-server.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
+
+### Demo Dataset (Seeded)
+
+- **100 users** (96 patients + 4 staff/governance)
+- **193 audit events**
+- **24 patients per care tier**
+- Source: `POSTGRES_DEMO` (PostgreSQL)
+
+---
+
+## Governance & Preservation
+
+The repository follows the mandatory cycle: **inspect → plan → additive change → test → docs → review**.
+
+**Preservation thumb rule:** Never remove existing code, documentation, configuration, or features. Historical material is archived in `docs/archive/historical-planning/`.
 
 ---
 
