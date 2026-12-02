@@ -1,49 +1,182 @@
 'use client';
 
-import { useEffect } from 'react';
-import type { Gate2Result } from '@therapy-sculpt/clinical-core';
-import { createSafetyPlan } from '@therapy-sculpt/clinical-core';
+import { useEffect, useState } from 'react';
+import {
+  createSafetyPlan,
+  type Gate2Result,
+} from '@therapy-sculpt/clinical-core';
 
-export function EmergencyLockOverlay({ locale, gate }: { locale: 'en' | 'ar'; gate: Gate2Result }) {
+interface EmergencyLockOverlayProps {
+  locale: 'en' | 'ar';
+  gate: Gate2Result;
+  allowDemoExit?: boolean;
+  onExit?: () => void;
+}
+
+interface StoredContact {
+  name?: string;
+  phone?: string;
+}
+
+export function EmergencyLockOverlay({
+  locale,
+  gate,
+  allowDemoExit = false,
+  onExit,
+}: EmergencyLockOverlayProps) {
+  const [secondsRemaining, setSecondsRemaining] = useState(15 * 60);
+  const [trustedContact, setTrustedContact] = useState<StoredContact | null>(
+    null,
+  );
+  const isArabic = locale === 'ar';
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, []);
 
-  const isArabic = locale === 'ar';
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setSecondsRemaining((value) => Math.max(0, value - 1)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem('therapysculpt.safety-plan.v1') ?? 'null',
+      ) as { contacts?: StoredContact[] } | null;
+      setTrustedContact(
+        saved?.contacts?.find((contact) => contact.phone?.trim()) ?? null,
+      );
+    } catch {
+      setTrustedContact(null);
+    }
+  }, []);
+
   const plan = createSafetyPlan();
   const stepSix = plan.steps[5] ?? plan.steps[0];
   const stepSixTitle = stepSix ? stepSix.title[locale] : '';
-  const stepSixPrompt = stepSix ? (stepSix.prompts[locale][0] ?? '') : '';
-
-  const primaryRoute = gate.emergencyRoutes.find((r) => r.phone && r.action === 'CALL');
-  const secondaryRoutes = gate.emergencyRoutes.filter((r) => r.id !== 'safety-step-6');
-
-  const callLabel = isArabic ? 'اتصل بالطوارئ' : 'Call emergency';
-  const verifyLabel = isArabic ? 'تأكد من رقم المنشأة محلياً قبل الاتصال.' : 'Verify the facility number locally before calling.';
+  const callRoutes = gate.emergencyRoutes.filter(
+    (route) => route.phone && route.action === 'CALL',
+  );
+  const profileRoute = gate.emergencyRoutes.find(
+    (route) => route.action === 'OPEN_SAFETY_PLAN',
+  );
+  const minutes = Math.floor(secondsRemaining / 60)
+    .toString()
+    .padStart(2, '0');
+  const seconds = (secondsRemaining % 60).toString().padStart(2, '0');
 
   const text = isArabic
-    ? { title: 'توقف الأمان الفوري', message: 'تم اكتشاف إشارة تتطلب دعماً بشرياً فورياً. لا تستخدم الدردشة العامة الآن.', sla: 'وضع العرض التجريبي: اتصل بخدمات الطوارئ المحلية عند الخطر. لم يتم إرسال إشعار حقيقي للممرضين.', routes: 'خيارات الدعم الفوري' }
-    : { title: 'Immediate safety lock', message: 'A safety signal was detected. Human and emergency support take priority now. General navigation is locked.', sla: 'Demo status: contact local emergency support if in danger. No live nurse dispatch has been sent from this screen.', routes: 'Immediate support options' };
+    ? {
+        tier: 'المستوى 4 — دعم فوري',
+        title: 'أنت لست وحدك. الدعم متاح الآن.',
+        message:
+          'تم اكتشاف إشارة سلامة. أعطِ الأولوية للتواصل مع شخص موثوق أو خدمات الطوارئ المحلية. تم إيقاف التنقل المعتاد في هذا العرض.',
+        timer: 'مؤقت عرض توضيحي · لا يوجد إرسال للممرضين',
+        routes: 'خيارات الدعم الفوري',
+        step: 'ابتعد عن أي شيء قد تستخدمه لإيذاء نفسك، واطلب من شخص تثق به البقاء معك. استخدم أرقام منطقتك المعروضة أعلاه عند وجود خطر فوري.',
+        contact: 'فتح رسالة نصية إلى جهة الاتصال الموثوقة',
+        noContact:
+          'أضف جهة اتصال موثوقة من ملفك الشخصي. لن يرسل هذا العرض رسائل تلقائياً.',
+        profile: 'افتح خطة الأمان',
+        exit: 'إنهاء حالة العرض التوضيحي',
+      }
+    : {
+        tier: 'TIER 4 — immediate support',
+        title: 'You are not alone. Support is available now.',
+        message:
+          'A safety signal was detected. Prioritize contacting a trusted person or local emergency services. Standard navigation is paused in this view.',
+        timer: 'Demo timer · no nurse dispatch is connected',
+        routes: 'Immediate support options',
+        step: 'Move away from anything you could use to hurt yourself and ask someone you trust to stay with you. If there is immediate danger, use the number for your selected region above.',
+        contact: 'Open a text message to your trusted contact',
+        noContact:
+          'Add a trusted contact in your profile. This demo does not send messages automatically.',
+        profile: 'Open my safety plan',
+        exit: 'Exit safety demo state',
+      };
 
-  return <div role="alertdialog" aria-modal="true" aria-labelledby="emergency-title" style={{ position: 'fixed', inset: 0, zIndex: 50, overflowY: 'auto', background: '#fff7ed', color: '#431407', padding: 24 }}>
-    <div style={{ maxWidth: 720, margin: '0 auto', border: '3px solid #c2410c', borderRadius: 16, padding: 24, background: '#ffffff' }}>
-      <p style={{ fontWeight: 700, color: '#b91c1c' }}>{isArabic ? 'TIER_4 — دعم فوري' : 'TIER_4 — immediate support'}</p>
-      <h2 id="emergency-title" style={{ fontSize: 32, margin: '8px 0' }}>{text.title}</h2>
-      <p>{text.message}</p>
-      <p style={{ fontWeight: 700 }}>{text.sla}</p>
-      <h3>{text.routes}</h3>
-      <div style={{ display: 'grid', gap: 12 }}>
-        {primaryRoute && <a href={`tel:${primaryRoute.phone}`} style={{ display: 'block', padding: 16, borderRadius: 10, background: '#b91c1c', color: 'white', fontWeight: 700, textDecoration: 'none' }}>{callLabel} — {primaryRoute.phone}</a>}
-        {secondaryRoutes.map((route) => route.phone
-          ? <a key={route.id} href={`tel:${route.phone}`} style={{ display: 'block', padding: 16, borderRadius: 10, background: '#7f1d1d', color: 'white', fontWeight: 700, textDecoration: 'none' }}>{route.label[locale]} — {route.phone}</a>
-          : <div key={route.id} style={{ padding: 14, borderRadius: 10, background: '#ffedd5' }}>{route.label[locale]}<small style={{ display: 'block', marginTop: 4 }}>{verifyLabel}</small></div>)}
-      </div>
-      <section style={{ marginTop: 24, padding: 16, borderRadius: 10, background: '#fef2f2' }}>
-        <h3>{stepSixTitle}</h3>
-        <p>{stepSixPrompt}</p>
+  return (
+    <div
+      className="safety-overlay"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="emergency-title"
+    >
+      <section className="safety-panel">
+        <div className="safety-panel__header">
+          <div>
+            <span className="safety-panel__tier">{text.tier}</span>
+            <h2 id="emergency-title">{text.title}</h2>
+          </div>
+          <div
+            className="safety-panel__timer"
+            aria-live="off"
+          >
+            <span>{text.timer}</span>
+            <strong className="tabular-nums">
+              {minutes}:{seconds}
+            </strong>
+          </div>
+        </div>
+        <p className="safety-panel__message">{text.message}</p>
+        <h3>
+          {text.routes} · {gate.regionCode}
+        </h3>
+        <div className="safety-panel__routes">
+          {callRoutes.map((route) => (
+            <a
+              className="safety-panel__call"
+              href={`tel:${route.phone}`}
+              key={route.id}
+            >
+              <span>{route.label[locale]}</span>
+              <strong className="tabular-nums">{route.phone}</strong>
+            </a>
+          ))}
+        </div>
+        {profileRoute && (
+          <p className="safety-panel__route-note">
+            {profileRoute.label[locale]}
+          </p>
+        )}
+        {trustedContact?.phone ? (
+          <a
+            className="safety-panel__contact"
+            href={`sms:${trustedContact.phone}`}
+          >
+            {text.contact}
+            {trustedContact.name ? ` · ${trustedContact.name}` : ''}
+          </a>
+        ) : (
+          <p className="safety-panel__contact-note">
+            {text.noContact} <a href={`/${locale}/profile`}>{text.profile}</a>
+          </p>
+        )}
+        <section className="safety-panel__step">
+          <h3>{stepSixTitle}</h3>
+          <p>{text.step}</p>
+        </section>
+        <div className="safety-panel__footer">
+          <a href={`/${locale}/profile`}>{text.profile}</a>
+          {allowDemoExit && onExit && (
+            <button
+              className="safety-panel__exit"
+              type="button"
+              onClick={onExit}
+            >
+              {text.exit}
+            </button>
+          )}
+        </div>
       </section>
     </div>
-  </div>;
+  );
 }

@@ -1,6 +1,7 @@
 {
   "files.associations": {
     "packages/database/prisma/policies/*.sql": "postgresql"
-},
+  },
+  "css.lint.unknownAtRules": "ignore",
 "codescene.authToken": "pat_eyJpZCI6OTIyMDUsInJhbmQiOiJzY1VDbDZpS250RHlPWVFHSG4wZjhndVBoV0EyUGNCbiJ9"
 }

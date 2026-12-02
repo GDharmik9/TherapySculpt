@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { AppHeader } from '@therapy-sculpt/ui-kit';
 import '@therapy-sculpt/ui-kit/demo-shell.css';
+import '../patient-platform.css';
+import { NavigationShell } from './components/platform/NavigationShell';
+import { PatientPlatformProvider } from './components/platform/PatientPlatformProvider';
 
 export const metadata: Metadata = {
   title: 'TherapySculpt — Wellbeing to connected care',
@@ -23,16 +25,14 @@ export default async function Layout({
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
     >
-      <body style={{ margin: 0 }} suppressHydrationWarning>
-        <AppHeader
-          app="patient"
-          locale={locale}
-          patientAppUrl={process.env.NEXT_PUBLIC_PATIENT_APP_URL}
-          clinicianAppUrl={process.env.NEXT_PUBLIC_CLINICIAN_APP_URL}
-          adminAppUrl={process.env.NEXT_PUBLIC_ADMIN_APP_URL}
-        />
-
-        {children}
+      <body
+        style={{ margin: 0 }}
+        suppressHydrationWarning
+      >
+        <PatientPlatformProvider locale={locale}>
+          <NavigationShell locale={locale} />
+          {children}
+        </PatientPlatformProvider>
       </body>
     </html>
   );

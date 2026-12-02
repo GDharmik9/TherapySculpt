@@ -33,7 +33,7 @@ const INDIA_PROFILE: RegionalEmergencyProfile = {
     },
     {
       id: 'in-tele-manas',
-      label: { en: 'Tele-MANAS Mental Health Helpline', ar: 'خط مساعدة الصحة النفسية تéle-MANAS' },
+      label: { en: 'Tele-MANAS Mental Health Helpline', ar: 'خط مساعدة الصحة النفسية تيلي ماناس' },
       phone: '14416',
       action: 'CALL',
     },

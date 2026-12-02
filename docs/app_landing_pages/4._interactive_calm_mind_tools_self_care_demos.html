@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Calm Mind Tools &amp; Live Self-Care Demos — TherapySculpt</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#10b981',
+        'on-secondary': '#393939',
+        'accent': '#2563eb',
+        'neutral': '#0f172a',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'on-surface-variant': '#475569',
+        'surface-dim': '#f8fafc',
+        'surface-container': '#f1f5f9',
+        'background': '#ffffff',
+        'text-primary': '#0f172a',
+        'text-secondary': '#475569',
+        'text-muted': '#64748b',
+        'border': '#e2e8f0',
+        'outline': '#e2e8f0',
+        'border-subtle': '#f1f5f9',
+        'error': '#dc2626',
+        'on-error': '#ffffff',
+        'error-soft': '#fee2e2',
+        'success': '#10b981',
+        'soft-sky': '#e0f2fe',
+        'on-soft-sky': '#0369a1',
+        'lavender': '#ede9fe',
+        'on-lavender': '#5b21b6',
+        'warm-sand': '#fef3c7',
+        'on-warm-sand': '#92400e',
+        'emerald-soft': '#d1fae5',
+        'on-emerald-soft': '#065f46',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '1.15', fontWeight: '700' }],
+        'display-lg-mobile': ['36px', { lineHeight: '1.2', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '1.25', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '1.4', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '250ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Persistent Global Header & Role Switcher -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-border">
+    <div class="bg-surface-dim border-b border-border-subtle">
+      <div class="max-w-7xl mx-auto px-lg py-2 flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-sm text-text-secondary">Synthetic demo data supported — DECIDE-AI deterministic scoring</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-md">
+          <div class="flex items-center gap-xs">
+            <button type="button" class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">Patient App</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Jury Guide</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Triage Nurse</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Family GP</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Audit Ledger</button>
+          </div>
+          <select aria-label="Emergency Region" class="px-2.5 py-1 rounded-lg bg-surface-container border border-border font-label text-label-sm text-text-primary">
+            <option selected>India — 112 / Tele-MANAS 14416</option>
+            <option>US — 911 / 988</option>
+            <option>UK — 999</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-lg py-3 flex items-center justify-between gap-md">
+      <a href="../patient-landing/PatientLanding.html" class="flex items-center gap-sm shrink-0">
+        <span class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline text-label-lg">TS</span>
+        <span class="font-title text-title-lg text-text-primary">TherapySculpt</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-xs">
+        <a href="../patient-landing/PatientLanding.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Home</a>
+        <a href="../interactive-check-in/InteractiveCheckIn.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Interactive Check-In</a>
+        <a href="../healthspan-dashboard/HealthspanDashboard.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Healthspan &amp; Vitals</a>
+        <a href="../calm-mind-tools/CalmMindTools.html" aria-current="page" class="px-3 py-2 rounded-lg bg-soft-sky text-on-soft-sky font-label text-label-sm">Calm Mind Tools</a>
+        <a href="../care-plans/CarePlans.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Products &amp; Care Plans</a>
+        <a href="../profile-safety-plan/ProfileSafetyPlan.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Profile &amp; Safety Plan</a>
+        <a href="../privacy-consent/PrivacyConsent.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Privacy &amp; Settings</a>
+      </nav>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../gate2-crisis-lock/Gate2CrisisLock.html" class="inline-flex items-center gap-xs px-md py-2 rounded-lg bg-error text-on-error font-label text-label-sm">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">emergency</span>
+          <span>Immediate Help</span>
+        </a>
+        <a href="../profile-safety-plan/ProfileSafetyPlan.html" class="w-9 h-9 rounded-full bg-lavender text-on-lavender flex items-center justify-center font-label text-label-sm border border-border">GD</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-lg py-xl flex flex-col gap-xl">
+    <div>
+      <h1 class="font-headline text-headline-lg text-text-primary">Interactive Calm Mind Tools &amp; Live Self-Care Demos</h1>
+      <p class="text-body-md text-text-secondary mt-xs">Usable immediately with zero sign-up friction—autonomic breathing, sensory grounding, and structured CBT reframing.</p>
+    </div>
+
+    <!-- Interactive Tools 3-Column Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-stretch">
+      <!-- Tool 1: Live Box Breathing Pacer (4-4-4-4) -->
+      <article class="bg-surface border border-border rounded-xl p-lg flex flex-col justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="inline-flex w-fit px-2.5 py-1 rounded-full bg-soft-sky text-on-soft-sky font-label text-label-sm">Tool 1 · Autonomic Reset</span>
+          <h2 class="font-title text-title-lg text-text-primary">Live Box Breathing Pacer</h2>
+          <p class="text-body-sm text-text-secondary">Inhale 4s · Hold 4s · Exhale 4s · Hold 4s</p>
+        </div>
+
+        <div class="py-lg flex flex-col items-center justify-center gap-md bg-surface-dim rounded-xl border border-border">
+          <div id="breath-circle" class="w-32 h-32 rounded-full bg-soft-sky border-4 border-primary flex flex-col items-center justify-center transition-transform duration-standard">
+            <span id="breath-phase" class="font-headline text-title-lg text-primary">Inhale</span>
+            <span id="breath-sec" class="font-label text-label-lg text-text-secondary tabular-nums">4s</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-sm">
+          <button type="button" onclick="toggleBreath(this)" class="flex-1 inline-flex items-center justify-center gap-xs px-md py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
+            <span id="breath-btn-label">Start Pacer</span>
+          </button>
+          <button type="button" onclick="this.classList.toggle(&#39;bg-soft-sky&#39;)" aria-label="Toggle calming audio" class="px-3 py-2.5 rounded-lg bg-surface-container border border-border text-text-primary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">volume_up</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Tool 2: 5-4-3-2-1 Sensory Grounding Walkthrough -->
+      <article class="bg-surface border border-border rounded-xl p-lg flex flex-col justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="inline-flex w-fit px-2.5 py-1 rounded-full bg-lavender text-on-lavender font-label text-label-sm">Tool 2 · Sensory Anchor</span>
+          <h2 class="font-title text-title-lg text-text-primary">5-4-3-2-1 Grounding</h2>
+          <p class="text-body-sm text-text-secondary">Check off each sensory anchor to interrupt acute rumination.</p>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label class="flex items-center gap-sm p-2.5 rounded-lg bg-surface-dim border border-border cursor-pointer">
+            <input type="checkbox" checked class="rounded border-border text-primary focus:ring-primary">
+            <span class="text-body-sm text-text-primary"><strong class="tabular-nums">5</strong> things you can see right now</span>
+          </label>
+          <label class="flex items-center gap-sm p-2.5 rounded-lg bg-surface-dim border border-border cursor-pointer">
+            <input type="checkbox" checked class="rounded border-border text-primary focus:ring-primary">
+            <span class="text-body-sm text-text-primary"><strong class="tabular-nums">4</strong> things you can physically feel</span>
+          </label>
+          <label class="flex items-center gap-sm p-2.5 rounded-lg bg-surface-dim border border-border cursor-pointer">
+            <input type="checkbox" class="rounded border-border text-primary focus:ring-primary">
+            <span class="text-body-sm text-text-primary"><strong class="tabular-nums">3</strong> ambient sounds you hear</span>
+          </label>
+          <label class="flex items-center gap-sm p-2.5 rounded-lg bg-surface-dim border border-border cursor-pointer">
+            <input type="checkbox" class="rounded border-border text-primary focus:ring-primary">
+            <span class="text-body-sm text-text-primary"><strong class="tabular-nums">2</strong> subtle scents you notice</span>
+          </label>
+          <label class="flex items-center gap-sm p-2.5 rounded-lg bg-surface-dim border border-border cursor-pointer">
+            <input type="checkbox" class="rounded border-border text-primary focus:ring-primary">
+            <span class="text-body-sm text-text-primary"><strong class="tabular-nums">1</strong> taste or slow sip of water</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- Tool 3: Guided CBT Thought Reframing Journal -->
+      <article class="bg-surface border border-border rounded-xl p-lg flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <div>
+            <span class="inline-flex w-fit px-2.5 py-1 rounded-full bg-warm-sand text-on-warm-sand font-label text-label-sm">Tool 3 · CBT Journal</span>
+            <h2 class="font-title text-title-lg text-text-primary mt-xs">Thought Reframing</h2>
+          </div>
+          <button type="button" onclick="prefillCBT()" class="px-2.5 py-1 rounded-lg bg-surface-container border border-border text-label-sm text-primary hover:bg-soft-sky">Demo Pre-fill</button>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-primary">1. Automatic Thought</span>
+            <textarea id="cbt-thought" rows="2" placeholder="What is weighing on your mind?" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-border text-body-sm text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-primary">2. Cognitive Distortion Tag</span>
+            <select id="cbt-tag" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-border text-body-sm text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <option>Catastrophizing</option>
+              <option>All-or-Nothing Thinking</option>
+              <option>Mind Reading</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-primary">3. Balanced Perspective</span>
+            <textarea id="cbt-reframe" rows="2" placeholder="A kinder, evidence-based view..." class="w-full px-3 py-2 rounded-lg bg-surface-container border border-border text-body-sm text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+          </label>
+        </div>
+      </article>
+    </section>
+
+    <!-- Structured 4-Week Self-Guided Programs Grid -->
+    <section class="flex flex-col gap-md">
+      <h2 class="font-headline text-headline-md text-text-primary">Structured 4-Week Self-Guided Programs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+        <article class="bg-surface border border-border rounded-xl p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-sm">
+            <div class="h-24 rounded-xl bg-soft-sky flex items-center justify-center">
+              <span class="material-symbols-outlined text-4xl text-on-soft-sky" aria-hidden="true">bedtime</span>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary">Sleep Architecture Reset</h3>
+            <p class="text-body-sm text-text-secondary">CBT-I circadian anchoring, evening wind-down protocols, and HRV recovery tracking.</p>
+          </div>
+          <span class="text-label-sm text-primary font-label">4 Weeks · 10 min/day</span>
+        </article>
+
+        <article class="bg-surface border border-border rounded-xl p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-sm">
+            <div class="h-24 rounded-xl bg-lavender flex items-center justify-center">
+              <span class="material-symbols-outlined text-4xl text-on-lavender" aria-hidden="true">battery_charging_full</span>
+            </div>
+            <h3 class="font-headline text-label-lg text-text-primary">Burnout &amp; Nervous System Recovery</h3>
+            <p class="text-body-sm text-text-secondary">Vagal tone conditioning, boundary micro-habits, and somatic down-regulation.</p>
+          </div>
+          <span class="text-label-sm text-primary font-label">4 Weeks · 12 min/day</span>
+        </article>
+
+        <article class="bg-surface border border-border rounded-xl p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-sm">
+            <div class="h-24 rounded-xl bg-warm-sand flex items-center justify-center">
+              <span class="material-symbols-outlined text-4xl text-on-warm-sand" aria-hidden="true">ecg_heart</span>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary">Stress-Metabolic Balance</h3>
+            <p class="text-body-sm text-text-secondary">Cortisol-glucose coupling education, post-meal movement, and breathwork.</p>
+          </div>
+          <span class="text-label-sm text-primary font-label">4 Weeks · 15 min/day</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let breathTimer = null;
+    const phases = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+    let pIdx = 0, sec = 4;
+
+    function toggleBreath(btn) {
+      if (breathTimer) {
+        clearInterval(breathTimer);
+        breathTimer = null;
+        document.getElementById('breath-btn-label').textContent = 'Start Pacer';
+        document.getElementById('breath-circle').style.transform = 'scale(1)';
+        return;
+      }
+      document.getElementById('breath-btn-label').textContent = 'Pause Pacer';
+      breathTimer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          pIdx = (pIdx + 1) % 4;
+          sec = 4;
+        }
+        document.getElementById('breath-phase').textContent = phases[pIdx];
+        document.getElementById('breath-sec').textContent = `${sec}s`;
+        document.getElementById('breath-circle').style.transform = pIdx === 0 || pIdx === 1 ? 'scale(1.12)' : 'scale(0.92)';
+      }, 1000);
+    }
+
+    function prefillCBT() {
+      document.getElementById('cbt-thought').value = 'If I miss one workout this week, my entire healthspan progress is ruined.';
+      document.getElementById('cbt-tag').value = 'All-or-Nothing Thinking';
+      document.getElementById('cbt-reframe').value = 'Consistency over months matters more than one busy day. My 7-day HRV trend is still strong.';
+    }
+  </script>
+
+
+</body></html>

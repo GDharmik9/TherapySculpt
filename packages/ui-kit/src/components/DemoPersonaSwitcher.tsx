@@ -83,6 +83,9 @@ export function DemoJourneyLink({
         fontSize: 12,
         border: '1px solid #059669',
         fontWeight: 700,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
       }}
     >
       Jury Guide
@@ -133,7 +136,7 @@ export function DemoPersonaSwitcher({
           width: '100%',
         }}
       >
-        <div
+        {/* <div
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -144,7 +147,7 @@ export function DemoPersonaSwitcher({
           <strong style={{ fontSize: 12, color: '#fda4af' }}>
             BUILD 2036 · Evaluator Sandbox
           </strong>
-        </div>
+        </div> */}
         <div
           style={{
             display: 'flex',

@@ -5,6 +5,7 @@ const nextConfig = {
   transpilePackages: [
     '@therapy-sculpt/clinical-core',
     '@therapy-sculpt/contracts',
+    '@therapy-sculpt/fhir-models',
     '@therapy-sculpt/therapy-content',
     '@therapy-sculpt/ui-kit',
   ],
@@ -38,7 +39,7 @@ const nextConfig = {
         ],
       },
     ];
-  }
+  },
 };
 
 export default nextConfig;

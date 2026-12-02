@@ -5,6 +5,13 @@ The shared header keeps distinct Patient, Clinician, and Governance branding. Ev
 Root layouts suppress only body-level extension hydration mismatches such as Grammarly attributes. Patient `/mobile/` serves Expo through a Next.js route and rewrites its asset prefix to `/mobile/_expo/`.
 
 Run all three portal TypeScript checks and production builds after shared UI changes. Rebuild `packages/ui-kit` before portal checks when its declarations change.
+
+### BUILD 2036 patient platform routes
+
+`apps/web-patient` now uses a shared localized navigation shell and the v2.0 design tokens across the patient home, check-in (`/screeners`), healthspan dashboard (`/dashboard`), Calm Mind (`/calm-mind`), care catalog (`/care-plans`), profile/safety plan (`/profile` and `/safety-plan`), privacy (`/privacy` and `/consent`), and Gate 2 demo (`/safety-lock`).
+
+Patient-entered check-ins, profile notes, consent preferences, and the demonstration audit chain remain browser-local. The camera PPG flow is simulated; the FHIR preview uses synthetic identifiers and requires Tier-C consent; the app does not claim live device connections, HIE transport, nurse dispatch, bookings, payments, or WORM retention.
+
 ### Shared application infrastructure (2026-11-30)
 
 - Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.

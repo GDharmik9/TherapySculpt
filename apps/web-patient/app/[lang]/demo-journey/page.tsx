@@ -11,40 +11,150 @@ const steps = [
   { title: 'Verify privacy and governance', body: 'Filter the synthetic audit ledger, inspect hash links, and select Verify Chain Integrity to run actual SHA-256 verification in the browser.', href: `${admin}/en/audit-ledger?demo=AUDITOR`, action: 'Open Audit Ledger' },
 ];
 
-export default function DemoJourney() {
+export default async function DemoJourney({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const locale = lang === 'ar' ? 'ar' : 'en';
+  const localizedSteps = steps.map((step) => ({
+    ...step,
+    href: step.href.replaceAll('/en/', `/${locale}/`),
+  }));
   return (
     <main className="demo-page">
       <section className="demo-hero">
-        <span className="demo-eyebrow">TiE Global Summit · Health, Longevity & Biotechnology</span>
+        <span className="demo-eyebrow">
+          TiE Global Summit · Health, Longevity & Biotechnology
+        </span>
         <h1>From a wellbeing check to safer, connected care.</h1>
-        <p>TherapySculpt combines deterministic mental-health screening, preventive healthspan signals, immediate crisis routing, clinician decision support, and verifiable privacy governance.</p>
-        <div className="demo-actions"><a className="demo-button" href="/en/screeners?demo=PATIENT">Start the Patient Journey</a><a className="demo-button secondary" href="#journey-steps">View the Jury Script</a></div>
+        <p>
+          TherapySculpt combines deterministic mental-health screening,
+          preventive healthspan signals, immediate crisis routing, clinician
+          decision support, and verifiable privacy governance.
+        </p>
+        <div className="demo-actions">
+          <a
+            className="demo-button"
+            href={`/${locale}/screeners?demo=PATIENT`}
+          >
+            Start the Patient Journey
+          </a>
+          <a
+            className="demo-button secondary"
+            href="#journey-steps"
+          >
+            View the Jury Script
+          </a>
+        </div>
       </section>
 
       <section style={{ marginTop: 32 }}>
         <h2>The problem we are demonstrating</h2>
-        <p className="demo-story">Stress, sleep disruption, autonomic changes, and cardiometabolic risk are often reviewed in separate systems. TherapySculpt presents them together while preserving a clear distinction between wellbeing screening, clinician judgment, and emergency support.</p>
+        <p className="demo-story">
+          Stress, sleep disruption, autonomic changes, and cardiometabolic risk
+          are often reviewed in separate systems. TherapySculpt presents them
+          together while preserving a clear distinction between wellbeing
+          screening, clinician judgment, and emergency support.
+        </p>
         <div className="demo-grid">
-          <article className="demo-card"><h3>Deterministic, not AI-scored</h3><p>PHQ-9, GAD-7, SCOFF, crisis detection, and healthspan calculations run as pure TypeScript—not an LLM making clinical decisions.</p></article>
-          <article className="demo-card"><h3>Preventive healthspan</h3><p>Combines psychometric load, optional seven-day RHR/HRV/sleep streams, and metabolic context with signal-confidence reporting.</p></article>
-          <article className="demo-card"><h3>Consent and interoperability</h3><p>Tiered consent, employer/HR restrictions, SHA-256 audit links, and a FHIR R4 document bundle make the governance story tangible.</p></article>
+          <article className="demo-card">
+            <h3>Deterministic, not AI-scored</h3>
+            <p>
+              PHQ-9, GAD-7, SCOFF, crisis detection, and healthspan calculations
+              run as pure TypeScript—not an LLM making clinical decisions.
+            </p>
+          </article>
+          <article className="demo-card">
+            <h3>Preventive healthspan</h3>
+            <p>
+              Combines psychometric load, optional seven-day RHR/HRV/sleep
+              streams, and metabolic context with signal-confidence reporting.
+            </p>
+          </article>
+          <article className="demo-card">
+            <h3>Consent and interoperability</h3>
+            <p>
+              Tiered consent, employer/HR restrictions, SHA-256 audit links, and
+              a FHIR R4 document bundle make the governance story tangible.
+            </p>
+          </article>
         </div>
       </section>
 
-      <section style={{ marginTop: 36 }} id="journey-steps">
+      <section
+        style={{ marginTop: 36 }}
+        id="journey-steps"
+      >
         <h2>Six-step jury walkthrough</h2>
-        <ol className="demo-steps">{steps.map((step) => <li key={step.title}><h3 style={{ marginTop: 0 }}>{step.title}</h3><p style={{ lineHeight: 1.7 }}>{step.body}</p><a className="demo-button secondary" href={step.href}>{step.action}</a></li>)}</ol>
+        <ol className="demo-steps">
+          {localizedSteps.map((step) => (
+            <li key={step.title}>
+              <h3 style={{ marginTop: 0 }}>{step.title}</h3>
+              <p style={{ lineHeight: 1.7 }}>{step.body}</p>
+              <a
+                className="demo-button secondary"
+                href={step.href}
+              >
+                {step.action}
+              </a>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section style={{ marginTop: 32 }}>
         <h2>What is actually working in this demo?</h2>
         <div className="demo-grid">
-          <article className="demo-card"><span className="demo-badge">Implemented</span><h3>Interactive workflows</h3><p>Screening, immediate crisis overlay, breathing tools, consent toggles, triage timers, GP trends, SOAP draft, FHIR export, and real SHA-256 audit verification.</p></article>
-          <article className="demo-card"><span className="demo-badge" style={{ background: '#fef3c7', color: '#92400e' }}>Synthetic data</span><h3>Evaluator-safe presentation</h3><p>Patient cases, wearable histories, fairness metrics, and audit events are demo data. No real patient record is required.</p></article>
-          <article className="demo-card"><span className="demo-badge" style={{ background: '#fee2e2', color: '#991b1b' }}>Not production integrations</span><h3>Honest boundaries</h3><p>Camera readings are simulated. No live nurse dispatch, video consultation, real ABDM/HIE connection, or production evaluator authentication is claimed.</p></article>
+          <article className="demo-card">
+            <span className="demo-badge">Implemented</span>
+            <h3>Interactive workflows</h3>
+            <p>
+              Screening, immediate crisis overlay, breathing tools, consent
+              toggles, triage timers, GP trends, SOAP draft, FHIR export, and
+              real SHA-256 audit verification.
+            </p>
+          </article>
+          <article className="demo-card">
+            <span
+              className="demo-badge"
+              style={{ background: '#fef3c7', color: '#92400e' }}
+            >
+              Synthetic data
+            </span>
+            <h3>Evaluator-safe presentation</h3>
+            <p>
+              Patient cases, wearable histories, fairness metrics, and audit
+              events are demo data. No real patient record is required.
+            </p>
+          </article>
+          <article className="demo-card">
+            <span
+              className="demo-badge"
+              style={{ background: '#fee2e2', color: '#991b1b' }}
+            >
+              Not production integrations
+            </span>
+            <h3>Honest boundaries</h3>
+            <p>
+              Camera readings are simulated. No live nurse dispatch, video
+              consultation, real ABDM/HIE connection, or production evaluator
+              authentication is claimed.
+            </p>
+          </article>
         </div>
       </section>
-      <p className="demo-note" style={{ marginTop: 24 }}>For a phone-sized demonstration, use the Patient button in the top banner and resize the browser to a mobile viewport. The patient web experience is responsive. A separate Expo mobile demo now also exports successfully to `apps/mobile-patient/dist-web`; it is a companion shell with demo links, not the full clinical application.</p>
+      <p
+        className="demo-note"
+        style={{ marginTop: 24 }}
+      >
+        For a phone-sized demonstration, use the Patient button in the top
+        banner and resize the browser to a mobile viewport. The patient web
+        experience is responsive. A separate Expo mobile demo now also exports
+        successfully to `apps/mobile-patient/dist-web`; it is a companion shell
+        with demo links, not the full clinical application.
+      </p>
     </main>
   );
 }

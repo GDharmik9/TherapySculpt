@@ -1,0 +1,250 @@
+.page {
+  --patient-blue: #2563eb;
+  --patient-blue-dark: #1d4ed8;
+  --patient-ink: #0f172a;
+  --patient-muted: #475569;
+  --patient-border: #e2e8f0;
+  --patient-mist: #f8fafc;
+  color: var(--patient-ink);
+  background: #fff;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.page a:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+.utilityBar,
+.navigation,
+.contentWidth,
+.heroInner,
+.featureSection,
+.footerGrid,
+.disclosure {
+  width: min(1240px, 100%);
+  margin-inline: auto;
+}
+
+.utilityBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 12px 24px;
+  color: var(--patient-muted);
+  font-size: 12px;
+}
+
+.utilityBar a,
+.footer a {
+  color: var(--patient-blue-dark);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.utilityBar a:hover,
+.footer a:hover { text-decoration: underline; }
+
+.demoStatus { display: inline-flex; align-items: center; gap: 8px; }
+.demoStatus > span { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 24px 14px;
+  border-bottom: 1px solid var(--patient-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.navigation a {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--patient-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.navigation a:hover { background: var(--patient-mist); color: var(--patient-ink); }
+.navigation .activeNav { background: #e0f2fe; color: #0369a1; }
+.navigation .helpLink { margin-inline-start: auto; color: var(--patient-blue); border: 1px solid var(--patient-border); }
+.navigation .helpLink:hover { background: var(--patient-mist); }
+
+.hero {
+  padding: 48px 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+}
+
+.heroCopy { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+
+.heroBadge,
+.featureLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+
+.heroBadge > span { font-size: 15px; }
+.hero h1 { max-width: 650px; margin: 0; font-size: clamp(36px, 4vw, 52px); line-height: 1.14; letter-spacing: -.035em; }
+.introduction { max-width: 590px; margin: 0; color: var(--patient-muted); font-size: 16px; line-height: 1.7; }
+
+.heroActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2px; }
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border: 1px solid var(--patient-blue);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+
+.primaryButton { color: #fff; background: var(--patient-blue); }
+.primaryButton:hover { background: var(--patient-blue-dark); border-color: var(--patient-blue-dark); transform: translateY(-1px); }
+.secondaryButton { color: var(--patient-ink); background: #fff; border-color: var(--patient-border); }
+.secondaryButton:hover { background: var(--patient-mist); }
+
+.illustrationCard {
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--patient-border);
+  border-radius: 12px;
+  background: var(--patient-mist);
+}
+
+.illustration { display: block; width: 100%; height: auto; }
+
+.scoreCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--patient-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(30 58 138 / 5%);
+}
+
+.scoreNumber {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  border-radius: 12px;
+  background: #d1fae5;
+  color: #065f46;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreDetails { min-width: 0; }
+.scoreCaption { color: #64748b; font-size: 10px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
+.scoreDetails h2 { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.scoreDetails p { margin: 0; color: var(--patient-muted); font-size: 12px; line-height: 1.5; }
+.scoreDetails small { display: block; margin-top: 5px; color: #64748b; font-size: 11px; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.trustSection { padding: 32px 24px; background: var(--patient-mist); border-bottom: 1px solid var(--patient-border); }
+.sectionTitle { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; letter-spacing: -.02em; }
+.trustGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.trustCard { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--patient-border); border-radius: 12px; background: #fff; }
+.trustIcon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 9px; background: #e0f2fe; color: #0369a1; font-size: 18px; font-weight: 800; }
+.trustIcon2 { background: #ede9fe; color: #5b21b6; }
+.trustIcon3, .trustIcon4 { background: #d1fae5; color: #065f46; }
+.trustCard h3 { margin: 1px 0 5px; font-size: 13px; line-height: 1.4; }
+.trustCard p { margin: 0; color: var(--patient-muted); font-size: 12px; line-height: 1.55; }
+
+.careSection { padding: 52px 24px; }
+.sectionIntro { max-width: 760px; }
+.sectionIntro > p { margin: 10px 0 0; color: var(--patient-muted); line-height: 1.7; }
+.careGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 16px; margin-top: 24px; }
+.careCard { display: flex; flex-direction: column; align-items: flex-start; min-height: 290px; padding: 20px; border: 1px solid var(--patient-border); border-radius: 12px; color: inherit; background: #fff; text-decoration: none; transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out; }
+.careCard:hover { transform: translateY(-2px); border-color: #93c5fd; box-shadow: 0 8px 22px rgb(30 58 138 / 8%); }
+.careIcon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 11px; background: #e0f2fe; color: #0369a1; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.careIcon2 { background: #ede9fe; color: #5b21b6; }
+.careIcon3 { background: #d1fae5; color: #065f46; }
+.careIcon4 { background: #fef3c7; color: #92400e; }
+.careLevel { margin-top: 18px; color: var(--patient-muted); font-size: 12px; font-weight: 650; }
+.careCard h3 { margin: 5px 0 8px; font-size: 16px; line-height: 1.4; }
+.careCard p { margin: 0 0 20px; color: var(--patient-muted); font-size: 13px; line-height: 1.65; }
+.careCard strong { margin-top: auto; color: var(--patient-blue-dark); font-size: 13px; }
+
+.featureSection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 0 24px 52px; }
+.featureCard { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border: 1px solid var(--patient-border); border-radius: 12px; background: #fff; }
+.featureCard h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+.featureCard p { flex: 1; margin: 0 0 8px; color: var(--patient-muted); line-height: 1.7; }
+.greenLabel { background: #d1fae5; color: #065f46; }
+
+.footer { padding: 36px 24px 24px; border-top: 1px solid var(--patient-border); background: var(--patient-mist); }
+.footerGrid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 28px; }
+.footerBrand .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--patient-ink); font-size: 18px; font-weight: 700; text-decoration: none; }
+.brand > span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; color: #fff; background: var(--patient-blue); font-size: 12px; }
+.footerBrand p { max-width: 360px; color: var(--patient-muted); font-size: 13px; line-height: 1.6; }
+.footerNumbers { max-width: 280px; color: var(--patient-muted); font-size: 12px; line-height: 1.7; }
+.footerGrid h2 { margin: 0 0 12px; font-size: 14px; }
+.footerGrid > div:not(:first-child) a { display: block; width: fit-content; margin-top: 8px; font-size: 13px; }
+.disclosure { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--patient-border); color: #64748b; font-size: 12px; line-height: 1.65; }
+
+@media (max-width: 900px) {
+  .hero { padding-block: 36px; }
+  .heroInner { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 28px; }
+  .trustGrid, .careGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .utilityBar { align-items: flex-start; padding: 10px 16px; }
+  .demoStatus { max-width: 75%; line-height: 1.5; }
+  .navigation { width: 100%; padding: 8px 12px 12px; }
+  .navigation a { padding: 8px 10px; font-size: 12px; }
+  .navigation .helpLink { margin-inline-start: 0; }
+  .hero { padding: 32px 16px; }
+  .heroInner { grid-template-columns: 1fr; gap: 28px; }
+  .heroCopy { gap: 16px; }
+  .hero h1 { font-size: 36px; }
+  .heroActions { width: 100%; }
+  .heroActions a { flex: 1 1 100%; }
+  .illustrationCard { padding: 12px; }
+  .trustSection, .careSection { padding: 36px 16px; }
+  .trustGrid, .careGrid { grid-template-columns: 1fr; gap: 12px; }
+  .careCard { min-height: 0; }
+  .featureSection { grid-template-columns: 1fr; padding: 0 16px 36px; }
+  .featureCard { padding: 20px; }
+  .featureCard a { width: 100%; }
+  .footer { padding: 28px 16px 20px; }
+  .footerGrid { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .footerBrand { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation a, .primaryButton, .secondaryButton, .careCard { transition: none; }
+  .primaryButton:hover, .careCard:hover { transform: none; }
+}

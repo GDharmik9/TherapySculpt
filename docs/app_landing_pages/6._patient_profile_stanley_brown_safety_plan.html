@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Profile &amp; Stanley-Brown Crisis Safety Plan — TherapySculpt</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#10b981',
+        'on-secondary': '#393939',
+        'accent': '#2563eb',
+        'neutral': '#0f172a',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'on-surface-variant': '#475569',
+        'surface-dim': '#f8fafc',
+        'surface-container': '#f1f5f9',
+        'background': '#ffffff',
+        'text-primary': '#0f172a',
+        'text-secondary': '#475569',
+        'text-muted': '#64748b',
+        'border': '#e2e8f0',
+        'outline': '#e2e8f0',
+        'border-subtle': '#f1f5f9',
+        'error': '#dc2626',
+        'on-error': '#ffffff',
+        'error-soft': '#fee2e2',
+        'success': '#10b981',
+        'soft-sky': '#e0f2fe',
+        'on-soft-sky': '#0369a1',
+        'lavender': '#ede9fe',
+        'on-lavender': '#5b21b6',
+        'warm-sand': '#fef3c7',
+        'on-warm-sand': '#92400e',
+        'emerald-soft': '#d1fae5',
+        'on-emerald-soft': '#065f46',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '1.15', fontWeight: '700' }],
+        'display-lg-mobile': ['36px', { lineHeight: '1.2', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '1.25', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '1.4', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '250ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Persistent Global Header & Role Switcher -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-border">
+    <div class="bg-surface-dim border-b border-border-subtle">
+      <div class="max-w-7xl mx-auto px-lg py-2 flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-sm text-text-secondary">Synthetic demo data supported — DECIDE-AI deterministic scoring</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-md">
+          <div class="flex items-center gap-xs">
+            <button type="button" class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">Patient App</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Jury Guide</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Triage Nurse</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Family GP</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-surface border border-border text-text-secondary font-label text-label-sm">Audit Ledger</button>
+          </div>
+          <select aria-label="Emergency Region" class="px-2.5 py-1 rounded-lg bg-surface-container border border-border font-label text-label-sm text-text-primary">
+            <option selected>India — 112 / Tele-MANAS 14416</option>
+            <option>US — 911 / 988</option>
+            <option>UK — 999</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-lg py-3 flex items-center justify-between gap-md">
+      <a href="../patient-landing/PatientLanding.html" class="flex items-center gap-sm shrink-0">
+        <span class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline text-label-lg">TS</span>
+        <span class="font-title text-title-lg text-text-primary">TherapySculpt</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-xs">
+        <a href="../patient-landing/PatientLanding.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Home</a>
+        <a href="../interactive-check-in/InteractiveCheckIn.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Interactive Check-In</a>
+        <a href="../healthspan-dashboard/HealthspanDashboard.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Healthspan &amp; Vitals</a>
+        <a href="../calm-mind-tools/CalmMindTools.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Calm Mind Tools</a>
+        <a href="../care-plans/CarePlans.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Products &amp; Care Plans</a>
+        <a href="../profile-safety-plan/ProfileSafetyPlan.html" aria-current="page" class="px-3 py-2 rounded-lg bg-soft-sky text-on-soft-sky font-label text-label-sm">Profile &amp; Safety Plan</a>
+        <a href="../privacy-consent/PrivacyConsent.html" class="px-3 py-2 rounded-lg text-text-secondary hover:bg-surface-dim font-label text-label-sm">Privacy &amp; Settings</a>
+      </nav>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../gate2-crisis-lock/Gate2CrisisLock.html" class="inline-flex items-center gap-xs px-md py-2 rounded-lg bg-error text-on-error font-label text-label-sm">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">emergency</span>
+          <span>Immediate Help</span>
+        </a>
+        <a href="../profile-safety-plan/ProfileSafetyPlan.html" class="w-9 h-9 rounded-full bg-lavender text-on-lavender flex items-center justify-center font-label text-label-sm border border-border">GD</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-lg py-xl flex flex-col gap-lg">
+    <!-- Top Identity Card -->
+    <section class="bg-surface border border-border rounded-xl p-lg flex flex-wrap items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <div class="w-16 h-16 rounded-full bg-lavender text-on-lavender flex items-center justify-center font-headline text-headline-sm border border-border">GD</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-sm">
+            <h1 class="font-headline text-headline-md text-text-primary">Ghanshyam Dharmik</h1>
+            <span class="inline-flex items-center gap-xs px-2.5 py-0.5 rounded-full bg-emerald-soft text-on-emerald-soft font-label text-label-sm">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">verified_user</span>
+              <span>OAuth2 / ABDM Health ID Verified</span>
+            </span>
+          </div>
+          <p class="text-body-sm text-text-secondary mt-xs">Age <span class="tabular-nums">34</span> · Bhopal, India · Emergency Region: India — <span class="tabular-nums">112 / Tele-MANAS 14416</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="px-3 py-1.5 rounded-lg bg-surface-container border border-border font-label text-label-sm text-text-primary tabular-nums">ABHA: 91-4820-3319-7741</span>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+      <!-- Stanley-Brown Personal Safety Plan Card (Interactive & Editable) -->
+      <section class="lg:col-span-7 bg-surface border border-border rounded-xl p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm border-b border-border-subtle pb-md">
+          <div>
+            <h2 class="font-title text-title-lg text-text-primary">Stanley-Brown Personal Safety Plan</h2>
+            <p class="text-body-sm text-text-secondary">Interactive, editable safety plan synced locally for offline &amp; Gate 2 access.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-soft-sky text-on-soft-sky font-label text-label-sm">Editable</span>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <!-- Step 1 -->
+          <div class="rounded-xl bg-surface-dim border border-border p-md flex flex-col gap-xs">
+            <label class="font-label text-label-lg text-text-primary">Step 1: My Personal Warning Signs</label>
+            <input type="text" value="Three consecutive nights under 5.5h sleep, chest tightness, withdrawing from calls" class="w-full px-3 py-2 rounded-lg bg-surface border border-border text-body-sm text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+
+          <!-- Step 2 -->
+          <div class="rounded-xl bg-surface-dim border border-border p-md flex flex-wrap items-center justify-between gap-md">
+            <div>
+              <p class="font-label text-label-lg text-text-primary">Step 2: Internal Coping Strategies</p>
+              <p class="text-body-sm text-text-secondary">4-4-4-4 Box Breathing or 5-4-3-2-1 sensory grounding</p>
+            </div>
+            <a href="../calm-mind-tools/CalmMindTools.html" class="inline-flex items-center gap-xs px-md py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">air</span>
+              <span>Launch Box Breathing</span>
+            </a>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="rounded-xl bg-surface-dim border border-border p-md flex flex-col gap-sm">
+            <p class="font-label text-label-lg text-text-primary">Step 3: Trusted Contacts &amp; Family Support</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+              <div class="bg-surface border border-border rounded-lg p-sm flex items-center justify-between gap-sm">
+                <div>
+                  <p class="font-label text-label-sm text-text-primary">Ananya Dharmik (Spouse)</p>
+                  <p class="text-label-sm text-text-secondary tabular-nums">+91 98260 44120</p>
+                </div>
+                <button type="button" class="px-2.5 py-1 rounded-md bg-soft-sky text-on-soft-sky font-label text-label-sm">Call / SMS</button>
+              </div>
+              <div class="bg-surface border border-border rounded-lg p-sm flex items-center justify-between gap-sm">
+                <div>
+                  <p class="font-label text-label-sm text-text-primary">Dr. R. Kulkarni (Family GP)</p>
+                  <p class="text-label-sm text-text-secondary tabular-nums">+91 755 248 9102</p>
+                </div>
+                <button type="button" class="px-2.5 py-1 rounded-md bg-soft-sky text-on-soft-sky font-label text-label-sm">Call / SMS</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="rounded-xl bg-surface-dim border border-border p-md flex flex-wrap items-center justify-between gap-sm">
+            <div>
+              <p class="font-label text-label-lg text-text-primary">Step 4: Professional &amp; Crisis Lines</p>
+              <p class="text-body-sm text-text-secondary tabular-nums">112 National Emergency · 14416 Tele-MANAS (24/7)</p>
+            </div>
+            <a href="../gate2-crisis-lock/Gate2CrisisLock.html" class="px-3 py-1.5 rounded-lg bg-surface border border-border text-text-primary font-label text-label-sm hover:bg-surface-container">View Crisis Lock</a>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="rounded-xl bg-surface-dim border border-border p-md flex flex-col gap-xs">
+            <p class="font-label text-label-lg text-text-primary">Step 5: Safe Environment Checklist</p>
+            <label class="flex items-center gap-sm text-body-sm text-text-secondary cursor-pointer">
+              <input type="checkbox" checked class="rounded border-border text-primary focus:ring-primary">
+              <span>Keep bedroom device-free after 22:30 IST &amp; store medications with trusted family member during acute flares</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connected Health Streams & Metabolic Baseline -->
+      <section class="lg:col-span-5 bg-surface border border-border rounded-xl p-lg flex flex-col gap-lg">
+        <div>
+          <h2 class="font-title text-title-lg text-text-primary">Connected Health Streams</h2>
+          <p class="text-body-sm text-text-secondary mt-xs">Manage wearable and optical PPG data sources.</p>
+          <div class="mt-md flex flex-col gap-sm">
+            <label class="flex items-center justify-between p-sm rounded-lg bg-surface-dim border border-border cursor-pointer">
+              <span class="font-label text-label-lg text-text-primary">Apple HealthKit</span>
+              <input type="checkbox" checked class="rounded border-border text-primary focus:ring-primary">
+            </label>
+            <label class="flex items-center justify-between p-sm rounded-lg bg-surface-dim border border-border cursor-pointer">
+              <span class="font-label text-label-lg text-text-primary">Android Health Connect</span>
+              <input type="checkbox" class="rounded border-border text-primary focus:ring-primary">
+            </label>
+            <label class="flex items-center justify-between p-sm rounded-lg bg-surface-dim border border-border cursor-pointer">
+              <span class="font-label text-label-lg text-text-primary">Smartphone Camera PPG</span>
+              <input type="checkbox" checked class="rounded border-border text-primary focus:ring-primary">
+            </label>
+          </div>
+        </div>
+
+        <div class="border-t border-border-subtle pt-lg flex flex-col gap-sm">
+          <h2 class="font-title text-title-lg text-text-primary">Editable Metabolic Baseline</h2>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-primary">HbA1c (%)</span>
+            <input type="number" step="0.1" value="5.4" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-border text-body-sm text-text-primary tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-primary">Fasting Glucose (mg/dL)</span>
+            <input type="number" value="92" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-border text-body-sm text-text-primary tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-primary">Blood Pressure (mmHg)</span>
+            <input type="text" value="118 / 76" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-border text-body-sm text-text-primary tabular-nums">
+          </label>
+          <button type="button" class="mt-xs px-lg py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg">Save Profile &amp; Baseline</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+
+
+</body></html>

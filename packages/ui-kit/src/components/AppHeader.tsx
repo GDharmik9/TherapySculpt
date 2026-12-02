@@ -48,6 +48,7 @@ export function AppHeader({
   const copy = appCopy[app];
   const corporateLink = corporateUrl || getCorporateUrl(locale);
   const appUrls = getDemoAppUrls();
+  const homeUrl = `/${locale}`;
 
   return (
     <header
@@ -73,7 +74,7 @@ export function AppHeader({
         <div>
           {' '}
           <a
-            href={copy.home}
+            href={homeUrl}
             className="app-brand"
             aria-label={`${copy.name} home`}
             style={{
