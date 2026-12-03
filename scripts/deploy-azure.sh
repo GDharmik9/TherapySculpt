@@ -283,22 +283,23 @@ API_INGRESS_URL="https://ca-api-server.${ENV_DOMAIN}"
 PATIENT_INGRESS_URL="https://ca-web-patient.${ENV_DOMAIN}"
 CLINICIAN_INGRESS_URL="https://ca-web-clinician.${ENV_DOMAIN}"
 ADMIN_INGRESS_URL="https://ca-web-admin.${ENV_DOMAIN}"
+CORPORATE_INGRESS_URL="https://ca-web-corporate.${ENV_DOMAIN}"
 API_PUBLIC_URL="${NEXT_PUBLIC_API_URL:-https://api.therapysculpt.tech}"
 PATIENT_PUBLIC_URL="${NEXT_PUBLIC_PATIENT_APP_URL:-https://patient.therapysculpt.tech}"
 CLINICIAN_PUBLIC_URL="${NEXT_PUBLIC_CLINICIAN_APP_URL:-https://clinician.therapysculpt.tech}"
 ADMIN_PUBLIC_URL="${NEXT_PUBLIC_ADMIN_APP_URL:-https://admin.therapysculpt.tech}"
-CORPORATE_PUBLIC_URL="${NEXT_PUBLIC_CORPORATE_URL:-https://therapysculpt.tech/en/corporate}"
+CORPORATE_PUBLIC_URL="${NEXT_PUBLIC_CORPORATE_URL:-https://therapysculpt.tech}"
 PUBLIC_URL_MODE="${PUBLIC_URL_MODE:-custom}"
 if [[ "${PUBLIC_URL_MODE}" == "aca-ingress" ]]; then
   API_PUBLIC_URL="${API_INGRESS_URL}"
   PATIENT_PUBLIC_URL="${PATIENT_INGRESS_URL}"
   CLINICIAN_PUBLIC_URL="${CLINICIAN_INGRESS_URL}"
   ADMIN_PUBLIC_URL="${ADMIN_INGRESS_URL}"
-  CORPORATE_PUBLIC_URL="${PATIENT_PUBLIC_URL}/en/corporate"
+  CORPORATE_PUBLIC_URL="${CORPORATE_INGRESS_URL}"
 elif [[ "${PUBLIC_URL_MODE}" != "custom" ]]; then
   error "Unsupported PUBLIC_URL_MODE '${PUBLIC_URL_MODE}'. Use 'custom' or 'aca-ingress'."
 fi
-CORS_PUBLIC_ORIGINS="${PATIENT_PUBLIC_URL},${CLINICIAN_PUBLIC_URL},${ADMIN_PUBLIC_URL},${PATIENT_INGRESS_URL},${CLINICIAN_INGRESS_URL},${ADMIN_INGRESS_URL}"
+CORS_PUBLIC_ORIGINS="${PATIENT_PUBLIC_URL},${CLINICIAN_PUBLIC_URL},${ADMIN_PUBLIC_URL},${CORPORATE_PUBLIC_URL},${PATIENT_INGRESS_URL},${CLINICIAN_INGRESS_URL},${ADMIN_INGRESS_URL},${CORPORATE_INGRESS_URL}"
 info "Public navigation URLs: ${PATIENT_PUBLIC_URL} | ${CLINICIAN_PUBLIC_URL} | ${ADMIN_PUBLIC_URL}"
 info "Corporate URL: ${CORPORATE_PUBLIC_URL}; public API URL: ${API_PUBLIC_URL}"
 
@@ -344,6 +345,18 @@ docker build -t "${ACR_LOGIN_SERVER}/web-admin:latest" \
   -f apps/web-admin/Dockerfile .
 info "Pushing 'web-admin' to ACR..."
 docker push "${ACR_LOGIN_SERVER}/web-admin:latest"
+
+info "Building 'web-corporate' image..."
+docker build -t "${ACR_LOGIN_SERVER}/web-corporate:latest" \
+  --build-arg NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
+  --build-arg NEXT_PUBLIC_UAE_REGION="${LOCATION}" \
+  -f apps/web-corporate/Dockerfile .
+info "Pushing 'web-corporate' to ACR..."
+docker push "${ACR_LOGIN_SERVER}/web-corporate:latest"
 
 success "All images built and pushed to ${ACR_LOGIN_SERVER}."
 
@@ -493,6 +506,39 @@ fi
 ADMIN_FQDN=$(az containerapp show --name ca-web-admin --resource-group "${RESOURCE_GROUP}" --query properties.configuration.ingress.fqdn -o tsv)
 ADMIN_INGRESS_URL="https://${ADMIN_FQDN}"
 
+info "Deploying 'ca-web-corporate' (Port 3004)..."
+if ! az containerapp show --name ca-web-corporate --resource-group "${RESOURCE_GROUP}" &>/dev/null; then
+  az containerapp create \
+    --name ca-web-corporate \
+    --resource-group "${RESOURCE_GROUP}" \
+    --environment "${CONTAINER_APPS_ENV}" \
+    --image "${ACR_LOGIN_SERVER}/web-corporate:latest" \
+    --registry-server "${ACR_LOGIN_SERVER}" \
+    --registry-username "${ACR_USERNAME}" \
+    --registry-password "${ACR_PASSWORD}" \
+    --target-port 3004 \
+    --ingress external \
+    --cpu 0.5 --memory 1.0Gi \
+    --min-replicas 1 --max-replicas 5 \
+    --env-vars \
+      NODE_ENV=production \
+      PORT=3004 \
+      HOSTNAME=0.0.0.0 \
+      UAE_REGION=uaenorth \
+      NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+    -o none
+else
+  az containerapp update \
+    --name ca-web-corporate \
+    --resource-group "${RESOURCE_GROUP}" \
+    --image "${ACR_LOGIN_SERVER}/web-corporate:latest" \
+    --revision-suffix "${REV_SUFFIX}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
+    -o none
+fi
+
+CORPORATE_FQDN=$(az containerapp show --name ca-web-corporate --resource-group "${RESOURCE_GROUP}" --query properties.configuration.ingress.fqdn -o tsv)
+
 # ------------------------------------------------------------------------------
 # 11. Final Summary & Verification
 # ------------------------------------------------------------------------------
@@ -514,8 +560,8 @@ echo "  * Fastify API (custom):   ${API_PUBLIC_URL}/health"
 echo "  * Patient Web (custom):   ${PATIENT_PUBLIC_URL}"
 echo "  * Clinician Web (custom): ${CLINICIAN_PUBLIC_URL}"
 echo "  * Admin Web (custom):     ${ADMIN_PUBLIC_URL}"
-echo "  * Corporate (custom):    ${CORPORATE_PUBLIC_URL}"
-echo "  * ACA ingress fallback:  ${API_INGRESS_URL} | ${PATIENT_INGRESS_URL} | ${CLINICIAN_INGRESS_URL} | ${ADMIN_INGRESS_URL}"
+echo "  * Corporate (custom):     ${CORPORATE_PUBLIC_URL}"
+echo "  * ACA ingress fallback:  ${API_INGRESS_URL} | ${PATIENT_INGRESS_URL} | ${CLINICIAN_INGRESS_URL} | ${ADMIN_INGRESS_URL} | https://${CORPORATE_FQDN}"
 echo "--------------------------------------------------------------------------------"
 echo ""
 echo "Test the deployment health:"

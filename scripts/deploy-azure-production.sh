@@ -18,6 +18,6 @@ export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-https://api.therapysculpt.tec
 export NEXT_PUBLIC_PATIENT_APP_URL="${NEXT_PUBLIC_PATIENT_APP_URL:-https://patient.therapysculpt.tech}"
 export NEXT_PUBLIC_CLINICIAN_APP_URL="${NEXT_PUBLIC_CLINICIAN_APP_URL:-https://clinician.therapysculpt.tech}"
 export NEXT_PUBLIC_ADMIN_APP_URL="${NEXT_PUBLIC_ADMIN_APP_URL:-https://admin.therapysculpt.tech}"
-export NEXT_PUBLIC_CORPORATE_URL="${NEXT_PUBLIC_CORPORATE_URL:-https://therapysculpt.tech/en/corporate}"
+export NEXT_PUBLIC_CORPORATE_URL="${NEXT_PUBLIC_CORPORATE_URL:-https://therapysculpt.tech}"
 
 exec bash "${SCRIPT_DIR}/deploy-azure.sh" "$@"

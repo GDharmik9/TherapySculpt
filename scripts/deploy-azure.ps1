@@ -23,7 +23,7 @@ param(
     [string]$PublicPatientUrl = "https://patient.therapysculpt.tech",
     [string]$PublicClinicianUrl = "https://clinician.therapysculpt.tech",
     [string]$PublicAdminUrl = "https://admin.therapysculpt.tech",
-    [string]$PublicCorporateUrl = "https://therapysculpt.tech/en/corporate",
+    [string]$PublicCorporateUrl = "https://therapysculpt.tech",
     [switch]$UseContainerAppIngressUrls
 )
 
@@ -148,6 +148,7 @@ $acaApiUrl = "https://ca-api-server.$envDomain"
 $acaPatientUrl = "https://ca-web-patient.$envDomain"
 $acaClinicianUrl = "https://ca-web-clinician.$envDomain"
 $acaAdminUrl = "https://ca-web-admin.$envDomain"
+$acaCorporateUrl = "https://ca-web-corporate.$envDomain"
 $targetApiUrl = $PublicApiUrl.TrimEnd('/')
 $patientUrl = $PublicPatientUrl.TrimEnd('/')
 $clinicianUrl = $PublicClinicianUrl.TrimEnd('/')
@@ -158,9 +159,9 @@ if ($UseContainerAppIngressUrls) {
     $patientUrl = $acaPatientUrl
     $clinicianUrl = $acaClinicianUrl
     $adminUrl = $acaAdminUrl
-    $corporateUrl = "$patientUrl/en/corporate"
+    $corporateUrl = $acaCorporateUrl
 }
-$corsOrigins = @($patientUrl, $clinicianUrl, $adminUrl, $acaPatientUrl, $acaClinicianUrl, $acaAdminUrl) -join ','
+$corsOrigins = @($patientUrl, $clinicianUrl, $adminUrl, $corporateUrl, $acaPatientUrl, $acaClinicianUrl, $acaAdminUrl, $acaCorporateUrl) -join ','
 Write-Host "[INFO] Public portal URLs: $patientUrl | $clinicianUrl | $adminUrl" -ForegroundColor Cyan
 Write-Host "[INFO] Corporate URL: $corporateUrl; public API URL: $targetApiUrl" -ForegroundColor Cyan
 
@@ -185,6 +186,9 @@ docker push "$acrLoginServer/web-clinician:latest"
 
 docker build -t "$acrLoginServer/web-admin:latest" @publicBuildArgs -f apps/web-admin/Dockerfile .
 docker push "$acrLoginServer/web-admin:latest"
+
+docker build -t "$acrLoginServer/web-corporate:latest" @publicBuildArgs -f apps/web-corporate/Dockerfile .
+docker push "$acrLoginServer/web-corporate:latest"
 
 # 10. Deploy Apps
 Write-Host "[INFO] Deploying ca-api-server..." -ForegroundColor Cyan
@@ -239,9 +243,21 @@ if (-not $adminExists) {
         --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 }
 
+$corporateExists = az containerapp show --name ca-web-corporate --resource-group $ResourceGroup 2>$null
+if (-not $corporateExists) {
+    az containerapp create --name ca-web-corporate --resource-group $ResourceGroup --environment $ContainerAppsEnv `
+        --image "$acrLoginServer/web-corporate:latest" --registry-server $acrLoginServer --registry-username $acrUsername --registry-password $acrPassword `
+        --target-port 3004 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
+        --env-vars NODE_ENV=production PORT=3004 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+} else {
+    az containerapp update --name ca-web-corporate --resource-group $ResourceGroup --image "$acrLoginServer/web-corporate:latest" --revision-suffix "$revSuffix" `
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+}
+
 $patientFqdn = az containerapp show --name ca-web-patient --resource-group $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
 $clinicianFqdn = az containerapp show --name ca-web-clinician --resource-group $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
 $adminFqdn = az containerapp show --name ca-web-admin --resource-group $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
+$corporateFqdn = az containerapp show --name ca-web-corporate --resource-group $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
 
 Write-Host ""
 Write-Host "================================================================================" -ForegroundColor Green
@@ -251,5 +267,5 @@ Write-Host "   Patient Web (custom):   $patientUrl" -ForegroundColor Green
 Write-Host "   Clinician Web (custom): $clinicianUrl" -ForegroundColor Green
 Write-Host "   Admin Web (custom):     $adminUrl" -ForegroundColor Green
 Write-Host "   Corporate (custom):     $corporateUrl" -ForegroundColor Green
-Write-Host "   ACA ingress fallback:   https://$patientFqdn | https://$clinicianFqdn | https://$adminFqdn" -ForegroundColor DarkGray
+Write-Host "   ACA ingress fallback:   https://$patientFqdn | https://$clinicianFqdn | https://$adminFqdn | https://$corporateFqdn" -ForegroundColor DarkGray
 Write-Host "================================================================================" -ForegroundColor Green

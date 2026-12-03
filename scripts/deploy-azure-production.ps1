@@ -14,7 +14,7 @@ param(
     [string]$PublicPatientUrl = 'https://patient.therapysculpt.tech',
     [string]$PublicClinicianUrl = 'https://clinician.therapysculpt.tech',
     [string]$PublicAdminUrl = 'https://admin.therapysculpt.tech',
-    [string]$PublicCorporateUrl = 'https://therapysculpt.tech/en/corporate'
+    [string]$PublicCorporateUrl = 'https://therapysculpt.tech'
 )
 
 $deploymentScript = Join-Path $PSScriptRoot 'deploy-azure.ps1'

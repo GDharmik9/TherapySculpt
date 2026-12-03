@@ -5,7 +5,7 @@
 | `NEXT_PUBLIC_PATIENT_APP_URL` | `http://localhost:3000` | `http://localhost:3000` | `https://patient.therapysculpt.tech` |
 | `NEXT_PUBLIC_CLINICIAN_APP_URL` | `http://localhost:3101` | `http://localhost:3001` | `https://clinician.therapysculpt.tech` |
 | `NEXT_PUBLIC_ADMIN_APP_URL` | `http://localhost:3103` | `http://localhost:3002` | `https://admin.therapysculpt.tech` |
-| `NEXT_PUBLIC_CORPORATE_URL` | Patient `/en/corporate` | `http://localhost:3000/en/corporate` | `https://therapysculpt.tech/en/corporate` |
+| `NEXT_PUBLIC_CORPORATE_URL` | Corporate app root | `http://localhost:3004` | `https://therapysculpt.tech` |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:4000` | `http://localhost:4000` | `https://api.therapysculpt.tech` |
 | `NEXT_PUBLIC_MOBILE_PREVIEW_URL` | `/mobile/` | `/mobile/` | `/mobile/` |
 

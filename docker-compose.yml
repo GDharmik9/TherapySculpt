@@ -67,7 +67,7 @@ services:
       UAE_REGION: uaenorth
       DATABASE_URL: postgresql://${POSTGRES_USER:-tsadmin}:${POSTGRES_PASSWORD:-ts_secure_pass_2026}@postgres:5432/${POSTGRES_DB:-therapysculpt}?sslmode=disable
       REDIS_URL: redis://redis:6379
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3004}
       CRISIS_DISPATCH_WEBHOOK_URL: http://worker-crisis-dispatch:4000/webhook
     ports:
       - "4000:4000"
@@ -95,7 +95,7 @@ services:
         NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL:-http://localhost:3000}
         NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL:-http://localhost:3001}
         NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL:-http://localhost:3002}
-        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3000/en/corporate}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3004}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
         NEXT_PUBLIC_UAE_REGION: uaenorth
     container_name: ts-web-patient
@@ -114,7 +114,36 @@ services:
       - therapysculpt-net
 
   # ----------------------------------------------------------------------------
-  # 5. Clinician Web Portal (Next.js 15)
+  # 5. Corporate Website (Next.js 15) — separate from the patient portal
+  # ----------------------------------------------------------------------------
+  web-corporate:
+    build:
+      context: .
+      dockerfile: apps/web-corporate/Dockerfile
+      args:
+        NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL:-http://localhost:3000}
+        NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL:-http://localhost:3001}
+        NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL:-http://localhost:3002}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3004}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+        NEXT_PUBLIC_UAE_REGION: uaenorth
+    container_name: ts-web-corporate
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3004
+      HOSTNAME: "0.0.0.0"
+      UAE_REGION: uaenorth
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    ports:
+      - "3004:3004"
+    depends_on:
+      - api-server
+    networks:
+      - therapysculpt-net
+
+  # ----------------------------------------------------------------------------
+  # 6. Clinician Web Portal (Next.js 15)
   # ----------------------------------------------------------------------------
   web-clinician:
     build:
@@ -124,7 +153,7 @@ services:
         NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL:-http://localhost:3000}
         NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL:-http://localhost:3001}
         NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL:-http://localhost:3002}
-        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3000/en/corporate}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3004}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
         NEXT_PUBLIC_UAE_REGION: uaenorth
     container_name: ts-web-clinician
@@ -143,7 +172,7 @@ services:
       - therapysculpt-net
 
   # ----------------------------------------------------------------------------
-  # 6. Admin & Clinical Governance Portal (Next.js 15)
+  # 7. Admin & Clinical Governance Portal (Next.js 15)
   # ----------------------------------------------------------------------------
   web-admin:
     build:
@@ -153,7 +182,7 @@ services:
         NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL:-http://localhost:3000}
         NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL:-http://localhost:3001}
         NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL:-http://localhost:3002}
-        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3000/en/corporate}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL:-http://localhost:3004}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
         NEXT_PUBLIC_UAE_REGION: uaenorth
     container_name: ts-web-admin
