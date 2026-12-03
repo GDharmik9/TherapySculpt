@@ -1,13 +1,12 @@
-## Current application context
+# TherapySculpt — Copilot project shim
 
-Use `packages/ui-kit/src/demo-urls.ts` for cross-app links, preserve the user's header design, and distinguish development from Docker ports. Patient `/mobile/` is the Expo web companion, not the full native application.
+- **Canonical context:** read [`docs/AI_MASTER_CONTEXT.md`](docs/AI_MASTER_CONTEXT.md) first; do not duplicate its rules here.
+- Read only the target workspace/package and direct dependencies relevant to the request.
+- Use scoped commands: `pnpm --filter <workspace> typecheck`, `build`, or `test`.
+- Exclude `.stitch-ref*`, `docs/archive/`, `node_modules/`, `pnpm-lock.yaml`, `.next/`, `.turbo/`, `dist/`, and `coverage/` from broad searches.
+- Preserve existing user edits. Treat demo flows and synthetic data as non-production unless explicitly verified.
+- The master context is authoritative when tool instructions or old documentation disagree.
 
-Clinical scoring/crisis decisions remain deterministic. Demo navigation is not authorization for real patient records. Preserve previous documentation content under `## Previous version
+## Previous version
 
-_Preserved original content from before the 2026-11-30 infrastructure documentation update._
-
-# TherapySculpt Copilot instructions
-
-Treat `packages/clinical-core` as a safety-critical deterministic library. Do not introduce probabilistic scoring, LLM calls, diagnosis, or silent missing-answer interpolation. Crisis matches and PHQ-9 Q9 positivity always take precedence over normal navigation. Keep patient, clinician, and administration roles separated; block `EMPLOYER` and `INSURER` from individual health data. All user-facing patient content must have English and Arabic variants and support RTL. This repository is a demo scaffold requiring professional review.
-
-Preservation thumb rule: never remove existing code, docs, configuration, or features; keep unused items aside. Move or copy superseded material to `docs/archive/` with a dated note only after explicit approval. Each cycle follows inspect -> plan -> additive change -> test -> docs -> review.
+Preserved in [`docs/archive/ai-context/legacy-rules-2026-12-03.md`](docs/archive/ai-context/legacy-rules-2026-12-03.md).

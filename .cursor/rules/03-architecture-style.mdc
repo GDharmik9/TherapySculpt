@@ -1,0 +1,10 @@
+---
+description: Pointer to canonical monorepo and UI conventions
+globs: apps/**/*.tsx, packages/ui-kit/**/*.tsx
+---
+# Architecture and UI — pointer shim
+
+- Read [`docs/AI_MASTER_CONTEXT.md`](../../docs/AI_MASTER_CONTEXT.md) and the target app/package only.
+- Use `@therapy-sculpt/*` boundaries, strict TypeScript, and RTL-aware patterns where applicable.
+- Run scoped typecheck/build/test; exclude `.stitch-ref*`, archives, dependencies, lockfiles, and generated outputs.
+- Keep detailed conventions in the master context, not duplicated in this rule.

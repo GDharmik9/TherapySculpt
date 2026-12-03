@@ -8,7 +8,7 @@
 
   <h1 align="center">TherapySculpt</h1>
   <p align="center">
-    <b>A UAE-localized stepped-care mental-wellbeing platform</b>
+    <b>BUILD 2036 · Health, Longevity & Biotechnology</b>
   </p>
 </div>
 
@@ -19,14 +19,18 @@
 | | |
 |:---|:---|
 | **Project** | TherapySculpt |
-| **Version** | 2026-11-30 (BUILD 2036) |
+| **Version** | 2026-12-03 (BUILD 2036) |
 | **Status** | Challenge / Demo Scaffold |
 | **Classification** | Not production-approved |
-| **Primary Region** | UAE North (`uaenorth`) |
+| **Deployment Baseline** | Region-configurable; Azure scaffold defaults to `uaenorth` |
 | **Package Manager** | pnpm 9+ |
 | **Node** | 20+ |
 
 </div>
+
+---
+
+> **Current context:** [`docs/AI_MASTER_CONTEXT.md`](docs/AI_MASTER_CONTEXT.md) is the source of truth for workspace topology, intended subdomains, clinical/security boundaries, verification status, and roadmap. Dated deployment URLs, test counts, and region-specific statements below are historical snapshots; verify them before relying on live status.
 
 ---
 
@@ -41,6 +45,7 @@ TherapySculpt is a preventive-care and stepped-care demonstration platform built
 | **Patient Portal** (`apps/web-patient`) | Calm-mind, self-screening, safety plan, consent, appointments |
 | **Clinician Portal** (`apps/web-clinician`) | Triage board, consultations, comorbidity brief, Malaffi/FHIR sync |
 | **Governance Portal** (`apps/web-admin`) | Audit ledger, fairness KPIs |
+| **Corporate Website** (`apps/web-corporate`) | Next.js 15 marketing site for hospitals, clinics, and enterprise buyers — solutions, science, architecture, pricing, demo booking, ROI calculator |
 | **Mobile Companion** (`apps/mobile-patient`) | Expo React Native shell for daily check-ins & offline safety-plan access |
 | **API Server** (`apps/api-server`) | Fastify entrypoint with deterministic screening behavior |
 | **Worker Services** (`services/*`) | Scoring, crisis dispatch, Malaffi sync entrypoints |
@@ -94,6 +99,7 @@ pnpm dev
 pnpm --dir apps/web-patient dev       # Patient — port 3000
 pnpm --dir apps/web-clinician dev     # Clinician — port 3101
 pnpm --dir apps/web-admin dev         # Governance — port 3103
+pnpm --dir apps/web-corporate dev     # Corporate website — port 3004
 pnpm --dir apps/api-server exec tsx src/main.ts  # API — port 4000
 ```
 
@@ -122,6 +128,7 @@ TherapySculpt/
 │   ├── web-patient/              # Next.js 15 PWA — Patient portal
 │   ├── web-clinician/            # Next.js 15 — Clinician workstation
 │   ├── web-admin/                # Next.js 15 — Governance admin
+│   ├── web-corporate/            # Next.js 15 — Corporate marketing site (port 3004)
 │   ├── api-server/               # Fastify API gateway
 │   └── mobile-patient/           # Expo React Native patient shell
 ├── packages/                     # Shared libraries
@@ -190,9 +197,10 @@ Azure Container Apps deployment in the `TherapySculpt` resource group (`uaenorth
 | Patient | `https://ca-web-patient.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
 | Clinician | `https://ca-web-clinician.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
 | Admin | `https://ca-web-admin.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
+| Corporate | `https://ca-web-corporate.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
 | API | `https://ca-api-server.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
 
-See `docs/setup/demo-deployment.md` and `docs/cloud/AZURE_HOSTING_GUIDE.md` for full deployment instructions.
+The listed Azure ingress addresses are a **historical deployment snapshot**, not proof of current DNS or live status. Current intended public hosts are `therapysculpt.tech`, `patient.therapysculpt.tech`, `clinician.therapysculpt.tech`, `admin.therapysculpt.tech`, and `api.therapysculpt.tech`; see [`docs/setup/environment-reference.md`](docs/setup/environment-reference.md) and [`docs/AI_MASTER_CONTEXT.md`](docs/AI_MASTER_CONTEXT.md). See the Azure guides for region-specific deployment details.
 
 ---
 
@@ -207,7 +215,7 @@ See `docs/setup/demo-deployment.md` and `docs/cloud/AZURE_HOSTING_GUIDE.md` for 
 | Demo-data tests | 15/15 passed |
 | Turborepo test tasks | 11/11 passed |
 | Turborepo build tasks | 15/15 passed |
-| Docker images | 4 built successfully |
+| Docker images | 5 built successfully |
 
 ---
 

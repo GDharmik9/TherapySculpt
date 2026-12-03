@@ -1,0 +1,10 @@
+---
+description: Pointer to canonical preservation and validation workflow
+alwaysApply: true
+---
+# Preservation and cycle — pointer shim
+
+- Read [`docs/AI_MASTER_CONTEXT.md`](../../docs/AI_MASTER_CONTEXT.md) before workspace-wide changes.
+- Inspect current files and preserve user edits; prefer additive changes and scoped validation.
+- Do not search `docs/archive/` or `.stitch-ref*` unless explicitly required for history/reference.
+- Keep this file a pointer; canonical workflow and preservation constraints live in the master context.

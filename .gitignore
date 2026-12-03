@@ -18,3 +18,8 @@ coverage/
 .env.omni
 .omni/collector.json
 .github/
+!.agents/
+!.agents/rules.md
+!.cursor/
+!.cursor/rules/
+!.cursor/rules/*.mdc

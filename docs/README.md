@@ -19,6 +19,7 @@ TherapySculpt is a preventive-care and stepped-care demonstration platform built
 
 | Document | Purpose |
 |---|---|
+| **[AI Master Context](AI_MASTER_CONTEXT.md)** | Current canonical architecture, workspace map, clinical/security guardrails, verified status, roadmap, and token-saving agent workflow |
 | **[Jury Demo Guide](jury-demo-guide.md)** | Live portal URLs, corporate website, 100-user dataset, mobile preview, and six-step demonstration script |
 | **[Implementation Summary](implementation-summary.md)** | Consolidated implementation history, architecture, limitations, and verification evidence |
 | **[Local Development](setup/local-development.md)** | Workspace setup, environment configuration, and development commands |

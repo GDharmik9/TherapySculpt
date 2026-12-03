@@ -1,5 +1,7 @@
 # TherapySculpt Implementation Summary
 
+> **Historical implementation ledger:** this file records dated progress, test results, and deployment snapshots (latest sections dated 2026-11-30). For current workspace topology, intended public domains, verified capabilities, and roadmap, use [`AI_MASTER_CONTEXT.md`](AI_MASTER_CONTEXT.md). Re-verify any live URLs, deployment status, clinical claims, or historical test totals before use.
+
 | | |
 |---|---|
 | **Project** | TherapySculpt |
@@ -32,6 +34,7 @@ TherapySculpt is a preventive-care and stepped-care demonstration platform built
 | 9 | Malaffi HIE Preview | `/malaffi-sync` | Complete |
 | 10 | Audit Ledger | `/audit-ledger` | Complete |
 | 11 | Fairness KPIs | `/fairness-kpis` | Complete |
+| 12 | Corporate Website | `apps/web-corporate/` | Complete |
 
 ---
 
@@ -95,6 +98,7 @@ apps/
   web-patient/      Next.js 15 PWA (Patient portal)
   web-clinician/    Next.js 15 (Clinician workstation)
   web-admin/        Next.js 15 (Governance admin)
+  web-corporate/    Next.js 15 (Corporate marketing site — port 3004)
   api-server/       Fastify API gateway
 packages/
   clinical-core/    Deterministic scoring engine
@@ -153,6 +157,7 @@ Azure Container Apps deployment in `TherapySculpt` resource group (`uaenorth` re
 | Patient | `https://ca-web-patient.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
 | Clinician | `https://ca-web-clinician.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
 | Admin | `https://ca-web-admin.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
+| Corporate | `https://ca-web-corporate.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
 | API | `https://ca-api-server.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` | Running |
 
 ### Demo Dataset (Seeded)
@@ -450,6 +455,18 @@ Before adding production integrations:
 | `apps/web-clinician/app/[lang]/malaffi-sync/page.tsx` | FHIR R4 Bundle Preview |
 | `apps/web-admin/app/[lang]/audit-ledger/page.tsx` | SHA-256 Tamper Chain Inspector |
 | `apps/web-admin/app/[lang]/fairness-kpis/page.tsx` | Conversion Rate + Demographic Parity |
+| `apps/web-corporate/app/page.tsx` | Corporate homepage — audiences, metrics, demo CTA |
+| `apps/web-corporate/app/solutions/page.tsx` | Solutions for hospitals, clinics, therapists, direct-to-patient |
+| `apps/web-corporate/app/science/page.tsx` | Deterministic clinical core, rPPG, FHIR R4 methodology |
+| `apps/web-corporate/app/architecture/page.tsx` | System architecture & deployment overview |
+| `apps/web-corporate/app/pricing/page.tsx` | Enterprise pricing tiers & buyer workflow |
+| `apps/web-corporate/app/demo/page.tsx` | Demo booking form & scheduler |
+| `apps/web-corporate/src/components/modules/HospitalRoiCalculator.tsx` | Hospital ROI calculator |
+| `apps/web-corporate/src/components/modules/BuyerWorkflowTabs.tsx` | Buyer journey workflow tabs |
+| `apps/web-corporate/src/components/modules/ClinicalCharts.tsx` | Clinical outcome visualization charts |
+| `apps/web-corporate/src/components/modules/HeroTelemetryStage.tsx` | Hero telemetry & metrics stage |
+| `apps/web-corporate/src/components/modules/ArchitectureInspector.tsx` | Architecture inspection module |
+| `apps/web-corporate/src/components/modules/DemoBookingForm.tsx` | Demo booking form component |
 
 ### Existing Files Preserved
 | File | Content |
@@ -473,6 +490,7 @@ Before adding production integrations:
 | Camera vitals | ⏳ Placeholder for future implementation |
 | FHIR R4 bundler | ⏳ worker-malaffi-sync scaffold exists |
 | Evaluator guest mode | ⏳ Placeholder for future implementation |
+| Corporate website | ✅ apps/web-corporate/ — Next.js 15 marketing site (port 3004) |
 
 ### Testing Verification
 ```bash

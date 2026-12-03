@@ -1,0 +1,10 @@
+---
+description: Pointer to canonical privacy and deployment guardrails
+globs: **/schema.prisma, **/services/**, **/api-server/**
+---
+# Privacy and deployment — pointer shim
+
+- Read [`docs/AI_MASTER_CONTEXT.md`](../../docs/AI_MASTER_CONTEXT.md) and the target package's security docs.
+- Residency is deployment-specific; do not apply the scaffold's `uaenorth` default universally.
+- Use scoped checks; exclude `.stitch-ref*`, `docs/archive/`, `node_modules/`, lockfiles, and generated outputs.
+- The master context is authoritative; do not duplicate compliance rules here.

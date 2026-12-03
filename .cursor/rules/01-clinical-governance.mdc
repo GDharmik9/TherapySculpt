@@ -1,0 +1,11 @@
+---
+description: Pointer to canonical clinical governance rules
+globs: **/*.ts, **/*.tsx
+---
+# Clinical governance — pointer shim
+
+- Read [`docs/AI_MASTER_CONTEXT.md`](../../docs/AI_MASTER_CONTEXT.md) before clinical-code changes.
+- Read only the target workspace/package and its direct dependencies.
+- Run scoped `typecheck` plus relevant `test`/`build` commands.
+- Exclude `.stitch-ref*`, `docs/archive/`, `node_modules/`, lockfiles, and generated outputs from broad searches.
+- Do not duplicate or weaken the canonical clinical guardrails here.

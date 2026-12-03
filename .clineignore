@@ -1,0 +1,9 @@
+# Keep static references and generated/dependency files out of Cline context.
+**/.stitch-ref*/
+**/docs/archive/**
+**/node_modules/**
+**/pnpm-lock.yaml
+**/.next/**
+**/.turbo/**
+**/dist/**
+**/coverage/**
