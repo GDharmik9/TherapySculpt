@@ -18,7 +18,13 @@ param(
     [string]$PostgresAdminPassword = $env:POSTGRES_ADMIN_PASSWORD,
     [string]$RedisName = "redis-therapysculpt-uaenorth",
     [string]$LogAnalyticsWorkspace = "log-therapysculpt-uaenorth",
-    [string]$ContainerAppsEnv = "cae-therapysculpt-uaenorth"
+    [string]$ContainerAppsEnv = "cae-therapysculpt-uaenorth",
+    [string]$PublicApiUrl = "https://api.therapysculpt.tech",
+    [string]$PublicPatientUrl = "https://patient.therapysculpt.tech",
+    [string]$PublicClinicianUrl = "https://clinician.therapysculpt.tech",
+    [string]$PublicAdminUrl = "https://admin.therapysculpt.tech",
+    [string]$PublicCorporateUrl = "https://therapysculpt.tech/en/corporate",
+    [switch]$UseContainerAppIngressUrls
 )
 
 $ErrorActionPreference = "Stop"
@@ -138,12 +144,25 @@ az acr login --name $AcrName
 
 $envDomain = az containerapp env show --name $ContainerAppsEnv --resource-group $ResourceGroup --query properties.defaultDomain -o tsv
 if (-not $envDomain) { $envDomain = "uaenorth.azurecontainerapps.io" }
-$targetApiUrl = "https://ca-api-server.$envDomain"
-$patientUrl = "https://ca-web-patient.$envDomain"
-$clinicianUrl = "https://ca-web-clinician.$envDomain"
-$adminUrl = "https://ca-web-admin.$envDomain"
-$corporateUrl = "$patientUrl/en/corporate"
-$corsOrigins = "$patientUrl,$clinicianUrl,$adminUrl"
+$acaApiUrl = "https://ca-api-server.$envDomain"
+$acaPatientUrl = "https://ca-web-patient.$envDomain"
+$acaClinicianUrl = "https://ca-web-clinician.$envDomain"
+$acaAdminUrl = "https://ca-web-admin.$envDomain"
+$targetApiUrl = $PublicApiUrl.TrimEnd('/')
+$patientUrl = $PublicPatientUrl.TrimEnd('/')
+$clinicianUrl = $PublicClinicianUrl.TrimEnd('/')
+$adminUrl = $PublicAdminUrl.TrimEnd('/')
+$corporateUrl = $PublicCorporateUrl.TrimEnd('/')
+if ($UseContainerAppIngressUrls) {
+    $targetApiUrl = $acaApiUrl
+    $patientUrl = $acaPatientUrl
+    $clinicianUrl = $acaClinicianUrl
+    $adminUrl = $acaAdminUrl
+    $corporateUrl = "$patientUrl/en/corporate"
+}
+$corsOrigins = @($patientUrl, $clinicianUrl, $adminUrl, $acaPatientUrl, $acaClinicianUrl, $acaAdminUrl) -join ','
+Write-Host "[INFO] Public portal URLs: $patientUrl | $clinicianUrl | $adminUrl" -ForegroundColor Cyan
+Write-Host "[INFO] Corporate URL: $corporateUrl; public API URL: $targetApiUrl" -ForegroundColor Cyan
 
 $publicBuildArgs = @(
     "--build-arg", "NEXT_PUBLIC_API_URL=$targetApiUrl",
@@ -177,14 +196,16 @@ if (-not $apiExists) {
         --secrets db-url="$databaseUrl" redis-url="$redisUrl" `
         --env-vars NODE_ENV=production PORT=4000 HOST=0.0.0.0 UAE_REGION=uaenorth DATABASE_URL=secretref:db-url REDIS_URL=secretref:redis-url CORS_ALLOWED_ORIGINS="$corsOrigins" -o none
 } else {
-    az containerapp update --name ca-api-server --resource-group $ResourceGroup --image "$acrLoginServer/api-server:latest" -o none
+    az containerapp update --name ca-api-server --resource-group $ResourceGroup --image "$acrLoginServer/api-server:latest" `
+        --set-env-vars CORS_ALLOWED_ORIGINS="$corsOrigins" -o none
 }
 
 $apiFqdn = az containerapp show --name ca-api-server --resource-group $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
-$apiPublicUrl = "https://$apiFqdn"
+$apiIngressUrl = "https://$apiFqdn"
+$apiPublicUrl = $targetApiUrl
 
 $revSuffix = "rev-" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-Write-Host "[INFO] Deploying web apps with API URL $apiPublicUrl (Revision suffix: $revSuffix)..." -ForegroundColor Cyan
+Write-Host "[INFO] Deploying web apps with public API URL $apiPublicUrl (ACA ingress: $apiIngressUrl; Revision suffix: $revSuffix)..." -ForegroundColor Cyan
 $patientExists = az containerapp show --name ca-web-patient --resource-group $ResourceGroup 2>$null
 if (-not $patientExists) {
     az containerapp create --name ca-web-patient --resource-group $ResourceGroup --environment $ContainerAppsEnv `
@@ -192,7 +213,8 @@ if (-not $patientExists) {
         --target-port 3000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
         --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 } else {
-    az containerapp update --name ca-web-patient --resource-group $ResourceGroup --image "$acrLoginServer/web-patient:latest" --revision-suffix "$revSuffix" -o none
+    az containerapp update --name ca-web-patient --resource-group $ResourceGroup --image "$acrLoginServer/web-patient:latest" --revision-suffix "$revSuffix" `
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 }
 
 $clinicianExists = az containerapp show --name ca-web-clinician --resource-group $ResourceGroup 2>$null
@@ -202,7 +224,8 @@ if (-not $clinicianExists) {
         --target-port 3000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
         --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 } else {
-    az containerapp update --name ca-web-clinician --resource-group $ResourceGroup --image "$acrLoginServer/web-clinician:latest" --revision-suffix "$revSuffix" -o none
+    az containerapp update --name ca-web-clinician --resource-group $ResourceGroup --image "$acrLoginServer/web-clinician:latest" --revision-suffix "$revSuffix" `
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 }
 
 $adminExists = az containerapp show --name ca-web-admin --resource-group $ResourceGroup 2>$null
@@ -212,7 +235,8 @@ if (-not $adminExists) {
         --target-port 3000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
         --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 } else {
-    az containerapp update --name ca-web-admin --resource-group $ResourceGroup --image "$acrLoginServer/web-admin:latest" --revision-suffix "$revSuffix" -o none
+    az containerapp update --name ca-web-admin --resource-group $ResourceGroup --image "$acrLoginServer/web-admin:latest" --revision-suffix "$revSuffix" `
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
 }
 
 $patientFqdn = az containerapp show --name ca-web-patient --resource-group $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
@@ -222,8 +246,10 @@ $adminFqdn = az containerapp show --name ca-web-admin --resource-group $Resource
 Write-Host ""
 Write-Host "================================================================================" -ForegroundColor Green
 Write-Host "   Deployment Completed Successfully!                                           " -ForegroundColor Green
-Write-Host "   Fastify API:   $apiPublicUrl/health" -ForegroundColor Green
-Write-Host "   Patient Web:   https://$patientFqdn" -ForegroundColor Green
-Write-Host "   Clinician Web: https://$clinicianFqdn" -ForegroundColor Green
-Write-Host "   Admin Web:     https://$adminFqdn" -ForegroundColor Green
+Write-Host "   Fastify API (custom):   $apiPublicUrl/health" -ForegroundColor Green
+Write-Host "   Patient Web (custom):   $patientUrl" -ForegroundColor Green
+Write-Host "   Clinician Web (custom): $clinicianUrl" -ForegroundColor Green
+Write-Host "   Admin Web (custom):     $adminUrl" -ForegroundColor Green
+Write-Host "   Corporate (custom):     $corporateUrl" -ForegroundColor Green
+Write-Host "   ACA ingress fallback:   https://$patientFqdn | https://$clinicianFqdn | https://$adminFqdn" -ForegroundColor DarkGray
 Write-Host "================================================================================" -ForegroundColor Green

@@ -1,15 +1,17 @@
 ## Current public application URL variables
 
-| Variable | Local development default | Docker preview default |
-|---|---|---|
-| `NEXT_PUBLIC_PATIENT_APP_URL` | `http://localhost:3000` | `http://localhost:3000` |
-| `NEXT_PUBLIC_CLINICIAN_APP_URL` | `http://localhost:3101` | `http://localhost:3001` |
-| `NEXT_PUBLIC_ADMIN_APP_URL` | `http://localhost:3103` | `http://localhost:3002` |
-| `NEXT_PUBLIC_CORPORATE_URL` | Patient `/en/corporate` | `http://localhost:3000/en/corporate` |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:4000` | `http://localhost:4000` |
-| `NEXT_PUBLIC_MOBILE_PREVIEW_URL` | `/mobile/` | `/mobile/` |
+| Variable | Local development default | Docker preview default | Azure public-domain value |
+|---|---|---|---|
+| `NEXT_PUBLIC_PATIENT_APP_URL` | `http://localhost:3000` | `http://localhost:3000` | `https://patient.therapysculpt.tech` |
+| `NEXT_PUBLIC_CLINICIAN_APP_URL` | `http://localhost:3101` | `http://localhost:3001` | `https://clinician.therapysculpt.tech` |
+| `NEXT_PUBLIC_ADMIN_APP_URL` | `http://localhost:3103` | `http://localhost:3002` | `https://admin.therapysculpt.tech` |
+| `NEXT_PUBLIC_CORPORATE_URL` | Patient `/en/corporate` | `http://localhost:3000/en/corporate` | `https://therapysculpt.tech/en/corporate` |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:4000` | `http://localhost:4000` | `https://api.therapysculpt.tech` |
+| `NEXT_PUBLIC_MOBILE_PREVIEW_URL` | `/mobile/` | `/mobile/` | `/mobile/` |
 
 `NEXT_PUBLIC_*` values are compiled into Next.js output; changing them requires an image rebuild. `CORS_ALLOWED_ORIGINS` must list browser-facing portal origins, not internal Docker names. `DATABASE_URL` enables PostgreSQL; without it the demo intentionally uses deterministic offline data.
+
+The Azure deployment scripts use the custom-domain values above for browser-facing links and retain the generated `*.azurecontainerapps.io` origins for direct ingress/CORS fallback. Override the `Public*Url` PowerShell parameters or matching `NEXT_PUBLIC_*` environment variables when deploying to another domain.
 ### Shared application infrastructure (2026-11-30)
 
 - Patient (**3000**), Clinician (**3101**), Governance (**3103**), API (**4000**); Docker uses **3000/3001/3002**.

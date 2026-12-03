@@ -1,58 +1,263 @@
-## Current application infrastructure
+<div align="center">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" width="48" height="48" alt="TypeScript" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" width="48" height="48" alt="Next.js" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastify/fastify-original.svg" width="48" height="48" alt="Fastify" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/expo/expo-original.svg" width="48" height="48" alt="Expo" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" width="48" height="48" alt="Azure" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" width="48" height="48" alt="PostgreSQL" />
 
-TherapySculpt now has a corporate product website, three distinct portals, an Expo patient companion, Fastify demo API, and repeatable 100-user synthetic dataset. Commit `40d8dea` prepared it for deployment.
-
-Verification passed **11/11 test tasks**, **15/15 production build tasks**, and all four application Docker image builds. The dataset has **100 users, 96 patients, 193 audit events, and 24 patients per tier**.
-
-Use `docs/jury-demo-guide.md` for evaluation and `docs/setup/demo-deployment.md` for Docker/Azure. The mobile entry point is **`/mobile/` on the Patient portal**.
-### Shared application infrastructure (2026-11-30)
-
-- Patient `apps/web-patient` (local **3000**), Clinician `apps/web-clinician` (**3101**), Governance `apps/web-admin` (**3103**), and Fastify API (**4000**).
-- Docker preview uses **3000/3001/3002**; `packages/ui-kit/src/demo-urls.ts` centralizes environment-driven portal/API/corporate/mobile URLs.
-- Patient includes `/en/corporate`, `/en/demo-journey`, and the packaged Expo web companion at `/mobile/`.
-- Prisma/PostgreSQL provides persistence when configured; `packages/demo-data` provides the identical deterministic offline dataset.
-- Clinical scoring and crisis precedence remain deterministic in `packages/clinical-core`; demo persona links are not authentication.
+  <h1 align="center">TherapySculpt</h1>
+  <p align="center">
+    <b>A UAE-localized stepped-care mental-wellbeing platform</b>
+  </p>
+</div>
 
 ---
 
-## Previous version
+<div align="center">
 
-_Preserved original content from before the 2026-11-30 infrastructure documentation update._
+| | |
+|:---|:---|
+| **Project** | TherapySculpt |
+| **Version** | 2026-11-30 (BUILD 2036) |
+| **Status** | Challenge / Demo Scaffold |
+| **Classification** | Not production-approved |
+| **Primary Region** | UAE North (`uaenorth`) |
+| **Package Manager** | pnpm 9+ |
+| **Node** | 20+ |
 
-# TherapySculpt
+</div>
 
-TherapySculpt is a challenge/demo scaffold for a UAE-localized stepped-care mental-wellbeing platform. It combines calm-mind content, deterministic screening, clinician triage, consented FHIR exchange, and a hard-coded crisis safety gate.
+---
 
-## Important disclaimer
+## 🏥 About TherapySculpt
 
-This repository is **not legally certified, clinically validated, or production-ready**. It requires review by licensed clinicians, UAE legal and privacy specialists, security engineers, data-protection officers, and deployment teams before use with real people or health data. Emergency information must be verified for the target deployment.
+TherapySculpt is a preventive-care and stepped-care demonstration platform built as a **pnpm/Turborepo monorepo**. It is designed to bridge the screening-to-care gap with deterministic clinical scoring, regional crisis routing, consent-governed data sharing, and verifiable audit logging for jury evaluation and hackathon demonstration.
 
-## Start
+### What the platform includes
 
-1. Install Node.js 20+ and pnpm 9+.
-2. Copy `.env.example` to a deployment-specific environment file; keep all health data and compute in an approved UAE region such as `uaenorth`.
-3. Run `pnpm install`.
-4. Run `pnpm test:clinical`, then `pnpm build`.
+| Surface | Purpose |
+|---|---|
+| **Patient Portal** (`apps/web-patient`) | Calm-mind, self-screening, safety plan, consent, appointments |
+| **Clinician Portal** (`apps/web-clinician`) | Triage board, consultations, comorbidity brief, Malaffi/FHIR sync |
+| **Governance Portal** (`apps/web-admin`) | Audit ledger, fairness KPIs |
+| **Mobile Companion** (`apps/mobile-patient`) | Expo React Native shell for daily check-ins & offline safety-plan access |
+| **API Server** (`apps/api-server`) | Fastify entrypoint with deterministic screening behavior |
+| **Worker Services** (`services/*`) | Scoring, crisis dispatch, Malaffi sync entrypoints |
+| **Clinical Core** (`packages/clinical-core`) | Pure TypeScript scoring engine — no LLM, no network, no probabilistic risk |
 
-The API is intentionally minimal and uses deterministic `@therapy-sculpt/clinical-core` functions. No LLM is used for scoring or risk-tier selection.
+---
 
-## Workspace map
+## ⚠️ Important Disclaimer
 
-- `packages/clinical-core`: pure scoring, bilingual crisis detection, emergency routes, and safety plan model.
-- `packages/contracts`: Zod request/response contracts and role firewall.
-- `packages/database`: Prisma data model for Emirates identity, consent, encounters, assessments, and append-only audit records.
-- `packages/fhir-models`: minimal FHIR R4 interfaces.
-- `packages/therapy-content`: bilingual CBT and calming content.
-- `packages/ui-kit`: small React RTL-aware safety components.
-- `apps/*`: patient, clinician, admin, mobile, and API entrypoints.
-- `services/*`: queue worker entrypoints with documented responsibilities.
+> This repository describes a **challenge/demo implementation**. It is **not** a clinical validation report, legal certification, security attestation, or production-readiness approval.<br>
+> Before use with real people or health data, obtain review from licensed clinicians, UAE legal/privacy specialists, security engineers, data-protection officers, and the deployment team.
 
-## Demo and deployment
+---
 
-- **Local demo:** see [the jury demo guide](docs/jury-demo-guide.md) for seeded data, portal URLs, and the six-step walkthrough.
-- **Docker/Azure preparation:** see [the demo deployment guide](docs/setup/demo-deployment.md). The Patient app packages the Expo web companion at `/mobile/`.
-- **Corporate website:** `/en/corporate` on the Patient portal.
+## 🚀 Quick Start
 
-## Clinical safety shape
+### Prerequisites
 
-PHQ-9 Question 9 above zero or a bilingual acute-crisis pattern forces `TIER_4`, `criticalFlag: true`, disables general navigation/AI, exposes UAE emergency routes and Safety Plan Step 6, and creates a 15-minute triage-dispatch responsibility. This scaffold does not replace human clinical judgment or emergency services.
+- **Node.js** 20+
+- **pnpm** 9+
+- **Docker** (optional, for containerized demo)
+
+### Installation
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/GDharmik9/TherapySculpt.git
+cd TherapySculpt
+
+# 2. Install dependencies
+pnpm install --frozen-lockfile
+
+# 3. Configure environment
+cp .env.example .env
+# Edit .env with your deployment-specific values
+
+# 4. Run clinical safety tests
+pnpm test:clinical
+
+# 5. Build all workspaces
+pnpm build
+```
+
+### Development
+
+```bash
+# Start all portals and API in development mode
+pnpm dev
+
+# Individual workspaces
+pnpm --dir apps/web-patient dev       # Patient — port 3000
+pnpm --dir apps/web-clinician dev     # Clinician — port 3101
+pnpm --dir apps/web-admin dev         # Governance — port 3103
+pnpm --dir apps/api-server exec tsx src/main.ts  # API — port 4000
+```
+
+### Demo Dataset
+
+```bash
+# Start PostgreSQL and seed 100 synthetic users
+docker compose up -d postgres
+pnpm --dir packages/demo-data run build
+pnpm --dir packages/database run db:push
+pnpm --dir packages/database run db:seed
+
+# Verify demo data
+curl http://localhost:4000/demo/summary
+```
+
+**Demo dataset:** 100 users (96 patients + 4 staff), 193 audit events, 24 patients per care tier.
+
+---
+
+## 📦 Workspace Architecture
+
+```
+TherapySculpt/
+├── apps/                         # Application entrypoints
+│   ├── web-patient/              # Next.js 15 PWA — Patient portal
+│   ├── web-clinician/            # Next.js 15 — Clinician workstation
+│   ├── web-admin/                # Next.js 15 — Governance admin
+│   ├── api-server/               # Fastify API gateway
+│   └── mobile-patient/           # Expo React Native patient shell
+├── packages/                     # Shared libraries
+│   ├── clinical-core/            # Deterministic scoring & crisis engine
+│   ├── contracts/                # Zod DTOs & shared types
+│   ├── database/                 # Prisma schema + demo repository
+│   ├── demo-data/                # 100-user synthetic dataset generator
+│   ├── fhir-models/              # HL7 FHIR R4 interfaces + bundler
+│   ├── therapy-content/          # CBT chapters, breathing pacers
+│   └── ui-kit/                   # Shared UI primitives + header
+├── services/                     # Worker entrypoints
+│   ├── worker-scoring/
+│   ├── worker-crisis-dispatch/
+│   └── worker-malaffi-sync/
+├── docs/                         # Documentation
+│   ├── README.md
+│   ├── implementation-summary.md
+│   ├── jury-demo-guide.md
+│   ├── architecture/             # HLD, LLD, design principles
+│   ├── frontend/                 # Frontend conventions
+│   ├── backend/                  # API & service guidance
+│   ├── data/                     # Data, consent, audit, FHIR
+│   ├── setup/                    # Local setup & environment
+│   ├── cloud/                    # Azure UAE deployment
+│   ├── security/                 # Compliance & threat model
+│   ├── operations/               # Runbooks & observability
+│   ├── decisions/                # ADRs
+│   ├── requirements/             # Traceability matrices
+│   ├── not-using/                # Deferred capabilities
+│   └── archive/                  # Historical material
+└── scripts/                      # Deployment & validation scripts
+```
+
+---
+
+## 🔒 Clinical Safety Features
+
+| Feature | Description |
+|---|---|
+| **Gate 2 Crisis Guard** | PHQ-9 Q9 > 0 or bilingual acute-crisis pattern → `TIER_4`, `criticalFlag: true`, navigation locked |
+| **Emergency Routing** | UAE 999, regional emergency numbers, Safety Plan Step 6 |
+| **15-Minute SLA** | Human triage-dispatch responsibility for critical flags |
+| **Deterministic Scoring** | PHQ-2, PHQ-9, GAD-7, SCOFF — no LLM, no interpolation |
+| **Safety Plan** | Six-step Stanley-Brown model, bilingual |
+| **Employer Firewall** | HR/insurer roles blocked from clinical data access |
+| **Consent Tiers** | Revocable Tier A/B/C consent model |
+
+---
+
+## ☁️ Deployment
+
+### Docker Demo Preview
+
+```bash
+docker compose up -d --build postgres redis api-server web-patient web-clinician web-admin
+docker compose exec api-server pnpm --dir packages/database run db:push
+docker compose exec api-server pnpm --dir packages/database run db:seed
+```
+
+### Azure Container Apps (UAE North)
+
+Azure Container Apps deployment in the `TherapySculpt` resource group (`uaenorth` region):
+
+| Service | URL |
+|---|---|
+| Patient | `https://ca-web-patient.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
+| Clinician | `https://ca-web-clinician.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
+| Admin | `https://ca-web-admin.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
+| API | `https://ca-api-server.icybeach-2e3d539b.uaenorth.azurecontainerapps.io` |
+
+See `docs/setup/demo-deployment.md` and `docs/cloud/AZURE_HOSTING_GUIDE.md` for full deployment instructions.
+
+---
+
+## 📊 Testing & Verification
+
+| Check | Result |
+|---|---|
+| Clinical-core tests | 37/37 passed |
+| Healthspan-resilience tests | 15/15 passed |
+| FHIR document-bundle tests | 4/4 passed |
+| Audit-chain tests | 3/3 passed |
+| Demo-data tests | 15/15 passed |
+| Turborepo test tasks | 11/11 passed |
+| Turborepo build tasks | 15/15 passed |
+| Docker images | 4 built successfully |
+
+---
+
+## 📚 Documentation
+
+| Document | Purpose |
+|---|---|
+| [Jury Demo Guide](docs/jury-demo-guide.md) | Live portal URLs, demo dataset, six-step walkthrough |
+| [Implementation Summary](docs/implementation-summary.md) | Consolidated implementation history & architecture |
+| [Local Development](docs/setup/local-development.md) | Workspace setup & development commands |
+| [Demo Deployment](docs/setup/demo-deployment.md) | Docker preview & Azure Container Apps |
+| [Azure Hosting Guide](docs/cloud/AZURE_HOSTING_GUIDE.md) | Enterprise Azure UAE North operations |
+| [Security & Compliance](docs/security/compliance.md) | Compliance posture |
+| [Threat Model](docs/security/threat-model.md) | Threat analysis & controls |
+| [Runbooks](docs/operations/runbooks.md) | Operational procedures |
+| [ADRs](docs/decisions/) | Architecture decision records |
+
+---
+
+## 🛡️ Governance & Preservation
+
+The repository follows the mandatory cycle:
+
+> **inspect → plan → additive change → test → docs → review**
+
+**Preservation thumb rule:** Never remove existing code, documentation, configuration, or features. If something is superseded:
+
+1. Keep it in place where safe, or move/copy to `docs/archive/` only after explicit approval.
+2. Add a dated note explaining what was superseded and why.
+3. Do not silently overwrite user changes.
+
+---
+
+## 🤝 Contributing
+
+1. Follow the inspection → planning → additive change → testing → documentation → review cycle.
+2. Add tests for all new functionality.
+3. Run `pnpm build` and `pnpm test` before submitting changes.
+4. Update documentation for any user-facing change.
+5. Obtain clinical/legal/security review for changes affecting safety or compliance boundaries.
+
+---
+
+## 📄 License & Attribution
+
+TherapySculpt is a challenge/demo implementation. All rights reserved by the TherapySculpt Engineering team.
+
+---
+
+<div align="center">
+  <p>Built with <b>TypeScript</b>, <b>Next.js</b>, <b>Fastify</b>, <b>Expo</b>, <b>Prisma</b>, and <b>Turborepo</b>.</p>
+  <p><i>For evaluation and demonstration purposes only. Not for clinical production use.</i></p>
+</div>

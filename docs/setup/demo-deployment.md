@@ -76,6 +76,15 @@ Open:
 
 The Compose defaults pass the matching portal URLs and CORS origins at image-build time. If ports or public domains change, set `NEXT_PUBLIC_PATIENT_APP_URL`, `NEXT_PUBLIC_CLINICIAN_APP_URL`, `NEXT_PUBLIC_ADMIN_APP_URL`, `NEXT_PUBLIC_CORPORATE_URL`, `NEXT_PUBLIC_API_URL`, and `CORS_ALLOWED_ORIGINS`, then **rebuild** the images.
 
+For the Azure production deployment, the scripts bake the custom domains `patient.therapysculpt.tech`, `clinician.therapysculpt.tech`, `admin.therapysculpt.tech`, `api.therapysculpt.tech`, and `therapysculpt.tech/en/corporate` into the public Next.js links. These hostnames must remain bound to their Container Apps with valid certificates. The `*.azurecontainerapps.io` ingress URLs are retained as direct-access/CORS fallbacks. Because Next.js inlines `NEXT_PUBLIC_*` values during image builds, rerun the deployment build after changing these mappings.
+
+Use the environment-specific entrypoints when deploying:
+
+- Development check: `scripts/deploy-azure-development.ps1` or `scripts/deploy-azure-development.sh`. Defaults to a separate `rg-therapysculpt-dev-uaenorth` resource group and dev resource names; public navigation points to the generated ACA ingress URLs so the team can validate before promotion. Override `THERAPYSCULPT_DEV_*` values if a globally unique name is unavailable.
+- Public production: `scripts/deploy-azure-production.ps1` or `scripts/deploy-azure-production.sh`. Defaults to the production resource names and `.tech` custom domains shown above. The PowerShell entrypoint accepts `-Public*Url` parameters; the Bash entrypoint accepts the matching `NEXT_PUBLIC_*` environment variables.
+
+Both entrypoints call the full deployment pipeline, including database schema push. Review resource group, database, and credentials before running; the development and production resource defaults are intentionally separate. The development endpoint URLs are printed after deployment and should be tested before running the production entrypoint.
+
 ## 3. Azure Container Apps deployment
 
 Prerequisites:

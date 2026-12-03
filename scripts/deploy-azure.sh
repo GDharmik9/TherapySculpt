@@ -275,15 +275,32 @@ echo "${ACR_PASSWORD}" | docker login "${ACR_LOGIN_SERVER}" -u "${ACR_USERNAME}"
   az acr login --name "${ACR_NAME}"
 }
 
-# Resolve Container Apps Environment default domain to bake into frontend builds
+# Resolve Azure Container Apps ingress hostnames for fallback access and CORS.
+# Browser-facing links use the custom domains already bound to these apps. They
+# are overridable for another environment through the NEXT_PUBLIC_* variables.
 ENV_DOMAIN=$(az containerapp env show --name "${CONTAINER_APPS_ENV}" --resource-group "${RESOURCE_GROUP}" --query properties.defaultDomain -o tsv 2>/dev/null || echo "uaenorth.azurecontainerapps.io")
-API_PUBLIC_URL="https://ca-api-server.${ENV_DOMAIN}"
-PATIENT_PUBLIC_URL="https://ca-web-patient.${ENV_DOMAIN}"
-CLINICIAN_PUBLIC_URL="https://ca-web-clinician.${ENV_DOMAIN}"
-ADMIN_PUBLIC_URL="https://ca-web-admin.${ENV_DOMAIN}"
-CORPORATE_PUBLIC_URL="${PATIENT_PUBLIC_URL}/en/corporate"
-CORS_PUBLIC_ORIGINS="${PATIENT_PUBLIC_URL},${CLINICIAN_PUBLIC_URL},${ADMIN_PUBLIC_URL}"
-info "Target API Gateway URL: ${API_PUBLIC_URL}"
+API_INGRESS_URL="https://ca-api-server.${ENV_DOMAIN}"
+PATIENT_INGRESS_URL="https://ca-web-patient.${ENV_DOMAIN}"
+CLINICIAN_INGRESS_URL="https://ca-web-clinician.${ENV_DOMAIN}"
+ADMIN_INGRESS_URL="https://ca-web-admin.${ENV_DOMAIN}"
+API_PUBLIC_URL="${NEXT_PUBLIC_API_URL:-https://api.therapysculpt.tech}"
+PATIENT_PUBLIC_URL="${NEXT_PUBLIC_PATIENT_APP_URL:-https://patient.therapysculpt.tech}"
+CLINICIAN_PUBLIC_URL="${NEXT_PUBLIC_CLINICIAN_APP_URL:-https://clinician.therapysculpt.tech}"
+ADMIN_PUBLIC_URL="${NEXT_PUBLIC_ADMIN_APP_URL:-https://admin.therapysculpt.tech}"
+CORPORATE_PUBLIC_URL="${NEXT_PUBLIC_CORPORATE_URL:-https://therapysculpt.tech/en/corporate}"
+PUBLIC_URL_MODE="${PUBLIC_URL_MODE:-custom}"
+if [[ "${PUBLIC_URL_MODE}" == "aca-ingress" ]]; then
+  API_PUBLIC_URL="${API_INGRESS_URL}"
+  PATIENT_PUBLIC_URL="${PATIENT_INGRESS_URL}"
+  CLINICIAN_PUBLIC_URL="${CLINICIAN_INGRESS_URL}"
+  ADMIN_PUBLIC_URL="${ADMIN_INGRESS_URL}"
+  CORPORATE_PUBLIC_URL="${PATIENT_PUBLIC_URL}/en/corporate"
+elif [[ "${PUBLIC_URL_MODE}" != "custom" ]]; then
+  error "Unsupported PUBLIC_URL_MODE '${PUBLIC_URL_MODE}'. Use 'custom' or 'aca-ingress'."
+fi
+CORS_PUBLIC_ORIGINS="${PATIENT_PUBLIC_URL},${CLINICIAN_PUBLIC_URL},${ADMIN_PUBLIC_URL},${PATIENT_INGRESS_URL},${CLINICIAN_INGRESS_URL},${ADMIN_INGRESS_URL}"
+info "Public navigation URLs: ${PATIENT_PUBLIC_URL} | ${CLINICIAN_PUBLIC_URL} | ${ADMIN_PUBLIC_URL}"
+info "Corporate URL: ${CORPORATE_PUBLIC_URL}; public API URL: ${API_PUBLIC_URL}"
 
 info "Building and pushing container images with Docker..."
 
@@ -364,12 +381,13 @@ else
     --name ca-api-server \
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/api-server:latest" \
+    --set-env-vars "CORS_ALLOWED_ORIGINS=${CORS_PUBLIC_ORIGINS}" \
     -o none
 fi
 
 API_FQDN=$(az containerapp show --name ca-api-server --resource-group "${RESOURCE_GROUP}" --query properties.configuration.ingress.fqdn -o tsv)
-API_PUBLIC_URL="https://${API_FQDN}"
-success "API Server active at: ${API_PUBLIC_URL}"
+API_INGRESS_URL="https://${API_FQDN}"
+success "API Server custom URL: ${API_PUBLIC_URL} (ACA ingress: ${API_INGRESS_URL})"
 
 REV_SUFFIX="rev-$(date +%s)"
 
@@ -400,11 +418,12 @@ else
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/web-patient:latest" \
     --revision-suffix "${REV_SUFFIX}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
     -o none
 fi
 
 PATIENT_FQDN=$(az containerapp show --name ca-web-patient --resource-group "${RESOURCE_GROUP}" --query properties.configuration.ingress.fqdn -o tsv)
-PATIENT_PUBLIC_URL="https://${PATIENT_FQDN}"
+PATIENT_INGRESS_URL="https://${PATIENT_FQDN}"
 
 info "Deploying 'ca-web-clinician' (Port 3000)..."
 if ! az containerapp show --name ca-web-clinician --resource-group "${RESOURCE_GROUP}" &>/dev/null; then
@@ -433,11 +452,12 @@ else
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/web-clinician:latest" \
     --revision-suffix "${REV_SUFFIX}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
     -o none
 fi
 
 CLINICIAN_FQDN=$(az containerapp show --name ca-web-clinician --resource-group "${RESOURCE_GROUP}" --query properties.configuration.ingress.fqdn -o tsv)
-CLINICIAN_PUBLIC_URL="https://${CLINICIAN_FQDN}"
+CLINICIAN_INGRESS_URL="https://${CLINICIAN_FQDN}"
 
 info "Deploying 'ca-web-admin' (Port 3000)..."
 if ! az containerapp show --name ca-web-admin --resource-group "${RESOURCE_GROUP}" &>/dev/null; then
@@ -466,11 +486,12 @@ else
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/web-admin:latest" \
     --revision-suffix "${REV_SUFFIX}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
     -o none
 fi
 
 ADMIN_FQDN=$(az containerapp show --name ca-web-admin --resource-group "${RESOURCE_GROUP}" --query properties.configuration.ingress.fqdn -o tsv)
-ADMIN_PUBLIC_URL="https://${ADMIN_FQDN}"
+ADMIN_INGRESS_URL="https://${ADMIN_FQDN}"
 
 # ------------------------------------------------------------------------------
 # 11. Final Summary & Verification
@@ -489,10 +510,12 @@ echo "Container Registry:       ${ACR_LOGIN_SERVER}"
 echo ""
 echo "Public Service Endpoints:"
 echo "--------------------------------------------------------------------------------"
-echo "  * Fastify API Server:     ${API_PUBLIC_URL}/health"
-echo "  * Patient Web Portal:     ${PATIENT_PUBLIC_URL}"
-echo "  * Clinician Web Portal:   ${CLINICIAN_PUBLIC_URL}"
-echo "  * Admin & Audit Portal:   ${ADMIN_PUBLIC_URL}"
+echo "  * Fastify API (custom):   ${API_PUBLIC_URL}/health"
+echo "  * Patient Web (custom):   ${PATIENT_PUBLIC_URL}"
+echo "  * Clinician Web (custom): ${CLINICIAN_PUBLIC_URL}"
+echo "  * Admin Web (custom):     ${ADMIN_PUBLIC_URL}"
+echo "  * Corporate (custom):    ${CORPORATE_PUBLIC_URL}"
+echo "  * ACA ingress fallback:  ${API_INGRESS_URL} | ${PATIENT_INGRESS_URL} | ${CLINICIAN_INGRESS_URL} | ${ADMIN_INGRESS_URL}"
 echo "--------------------------------------------------------------------------------"
 echo ""
 echo "Test the deployment health:"
