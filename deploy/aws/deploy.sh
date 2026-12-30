@@ -2,13 +2,13 @@
 # ==============================================================================
 # TherapySculpt - on-box redeploy helper (run ON the EC2 host from the repo).
 #
-#   ./scripts/aws/deploy.sh            # pull latest branch, rebuild, restart
-#   ./scripts/aws/deploy.sh --no-pull  # rebuild from current checkout only
+#   ./deploy/aws/deploy.sh            # pull latest branch, rebuild, restart
+#   ./deploy/aws/deploy.sh --no-pull  # rebuild from current checkout only
 # ==============================================================================
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
-COMPOSE_FILE="docker-compose.aws.yml"
+COMPOSE_FILE="deploy/aws/docker-compose.yml"
 REPO_BRANCH="${REPO_BRANCH:-dev#v.1}"
 
 if [ "${1:-}" != "--no-pull" ]; then

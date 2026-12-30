@@ -7,7 +7,7 @@
 #   1. Installs Docker Engine + Compose plugin + git.
 #   2. Adds a 4 GB swap file (safety margin for Next.js builds on small hosts).
 #   3. Clones the repository and generates a secure random .env.
-#   4. Builds and starts the full stack with docker-compose.aws.yml.
+#   4. Builds and starts the full stack with deploy/aws/docker-compose.yml.
 #   5. Pushes the Prisma schema and seeds synthetic demo data (one-off).
 #
 # Override REPO_URL / REPO_BRANCH via the provisioning script if needed.
@@ -77,11 +77,11 @@ fi
 
 # --- 6. Build + start the stack ---------------------------------------------
 echo "==> Building and starting containers (this can take 20-40 minutes on first run)"
-docker compose -f docker-compose.aws.yml up -d --build
+docker compose -f deploy/aws/docker-compose.yml up -d --build
 
 # --- 7. Push schema + seed synthetic data (idempotent) -----------------------
 echo "==> Running Prisma schema push + synthetic seed"
-docker compose -f docker-compose.aws.yml --profile tools run --rm db-migrate || \
+docker compose -f deploy/aws/docker-compose.yml --profile tools run --rm db-migrate || \
   echo "WARN: db-migrate failed; API will fall back to the offline dataset."
 
 echo "==> TherapySculpt bootstrap complete $(date -u)"

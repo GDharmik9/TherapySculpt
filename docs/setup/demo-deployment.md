@@ -1,3 +1,14 @@
+## Latest — 2026-12-30 (India / AWS single-host)
+
+Primary deployment is now **AWS `ap-south-1` (Mumbai, India)** on a single EC2
+host with **self-hosted PostgreSQL + Redis → $0 database cost**. Provider files
+moved to [`../../deploy/`](../../deploy/); full runbook:
+[`aws-deployment.md`](aws-deployment.md). Azure entrypoints now live in
+[`../../deploy/azure/`](../../deploy/azure/). The Azure/UAE content below is
+retained as the previous baseline.
+
+---
+
 ## Current verified deployment baseline
 
 This guide reflects commit **`40d8dea`**. Verification completed with **11/11 test tasks**, **15/15 production build tasks**, and successful Patient/Clinician/Admin/API Docker image builds. Container routes and Patient-hosted `/mobile/` were smoke-tested.
@@ -80,8 +91,8 @@ For the Azure production deployment, the scripts bake the custom domains `patien
 
 Use the environment-specific entrypoints when deploying:
 
-- Development check: `scripts/deploy-azure-development.ps1` or `scripts/deploy-azure-development.sh`. Defaults to a separate `rg-therapysculpt-dev-uaenorth` resource group and dev resource names; public navigation points to the generated ACA ingress URLs so the team can validate before promotion. Override `THERAPYSCULPT_DEV_*` values if a globally unique name is unavailable.
-- Public production: `scripts/deploy-azure-production.ps1` or `scripts/deploy-azure-production.sh`. Defaults to the production resource names and `.tech` custom domains shown above. The PowerShell entrypoint accepts `-Public*Url` parameters; the Bash entrypoint accepts the matching `NEXT_PUBLIC_*` environment variables.
+- Development check: `deploy/azure/deploy-azure-development.ps1` or `deploy/azure/deploy-azure-development.sh`. Defaults to a separate `rg-therapysculpt-dev-uaenorth` resource group and dev resource names; public navigation points to the generated ACA ingress URLs so the team can validate before promotion. Override `THERAPYSCULPT_DEV_*` values if a globally unique name is unavailable.
+- Public production: `deploy/azure/deploy-azure-production.ps1` or `deploy/azure/deploy-azure-production.sh`. Defaults to the production resource names and `.tech` custom domains shown above. The PowerShell entrypoint accepts `-Public*Url` parameters; the Bash entrypoint accepts the matching `NEXT_PUBLIC_*` environment variables.
 
 Both entrypoints call the full deployment pipeline, including database schema push. Review resource group, database, and credentials before running; the development and production resource defaults are intentionally separate. The development endpoint URLs are printed after deployment and should be tested before running the production entrypoint.
 
@@ -99,12 +110,12 @@ Run one of the existing scripts from the repository root:
 
 ```bash
 # Bash
-POSTGRES_ADMIN_PASSWORD='<your-strong-secret>' ./scripts/deploy-azure.sh
+POSTGRES_ADMIN_PASSWORD='<your-strong-secret>' ./deploy/azure/deploy-azure.sh
 ```
 
 ```powershell
 # PowerShell; prompts if POSTGRES_ADMIN_PASSWORD is not set
-.\scripts\deploy-azure.ps1 -Location "uaenorth"
+.\deploy\azure\deploy-azure.ps1 -Location "uaenorth"
 ```
 
 The scripts provision infrastructure and build images with the public API, Patient, Clinician, Admin, and corporate URLs. They restrict API CORS to the three public portals and package the Expo companion at the Patient app's `/mobile/` route. Inspect the resolved public URLs after deployment rather than relying on hard-coded FQDNs in older documentation.

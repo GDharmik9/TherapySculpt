@@ -15,7 +15,7 @@
     create EC2 + SSM + EIP resources.
 
 .EXAMPLE
-    ./scripts/aws/provision-ec2.ps1 -Region ap-south-1 -InstanceType t4g.medium
+    ./deploy/aws/provision-ec2.ps1 -Region ap-south-1 -InstanceType t4g.medium
 #>
 [CmdletBinding()]
 param(
@@ -87,7 +87,7 @@ if ($ExistingSg -and $ExistingSg -ne "None") {
 }
 
 # --- 4. Launch instance ------------------------------------------------------
-$UserData = Join-Path (Get-Location) "scripts/aws/ec2-user-data.sh"
+$UserData = Join-Path (Get-Location) "deploy/aws/ec2-user-data.sh"
 if (-not (Test-Path $UserData)) { throw "User-data script not found: $UserData" }
 
 Write-Host "==> Launching $InstanceType instance in $Region" -ForegroundColor Cyan

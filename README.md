@@ -22,13 +22,37 @@
 | **Version** | 2026-12-03 (BUILD 2036) |
 | **Status** | Challenge / Demo Scaffold |
 | **Classification** | Not production-approved |
-| **Deployment Baseline** | Region-configurable; Azure scaffold defaults to `uaenorth` |
+| **Deployment Baseline** | India — AWS `ap-south-1` single-host (self-hosted Postgres/Redis, $0 database); Azure `uaenorth` scaffold retained below |
 | **Package Manager** | pnpm 9+ |
 | **Node** | 20+ |
 
 </div>
 
 ---
+
+## 🆕 Latest state — 2026-12-30 (India target, AWS single-host)
+
+> **What changed:** the platform now targets **India** (not the UAE) and deploys to
+> **AWS `ap-south-1` (Mumbai)** on a **single EC2 host**, keeping the **database
+> cost at $0** by self-hosting PostgreSQL + Redis in Docker (no Amazon RDS /
+> ElastiCache). All cloud-provider deployment files are consolidated under `deploy/`.
+
+| Item | Current |
+|---|---|
+| **Target market / region** | India — AWS `ap-south-1` (Mumbai) |
+| **Hosting model** | One EC2 (`t4g`) running Docker Compose; Caddy provides TLS |
+| **Database / cache** | Self-hosted `postgres` + `redis` containers → **$0** |
+| **Corporate site** | `https://therapysculpt.in` (`apps/web-corporate`, port 3004) |
+| **Product portals** | `patient.` / `clinician.` / `admin.` / `api.therapysculpt.tech` |
+| **Deployment files** | `deploy/aws/` (AWS), `deploy/azure/` (Azure) — see [`deploy/README.md`](deploy/README.md) |
+| **Crisis routing** | India default — 112 / Tele-MANAS 14416 |
+
+- Navigation fix: `web-admin` and `web-clinician` now resolve portal links via
+  `getDemoAppUrls()` / `getCorporateUrl()` (single source in `packages/ui-kit`),
+  so local/Docker/cloud links stay consistent.
+- Local Docker preview ports: **3000 / 3001 / 3002**; corporate dev port **3004**.
+
+See **[`docs/setup/aws-deployment.md`](docs/setup/aws-deployment.md)** for the full AWS runbook.
 
 > **Current context:** [`docs/AI_MASTER_CONTEXT.md`](docs/AI_MASTER_CONTEXT.md) is the source of truth for workspace topology, intended subdomains, clinical/security boundaries, verification status, and roadmap. Dated deployment URLs, test counts, and region-specific statements below are historical snapshots; verify them before relying on live status.
 

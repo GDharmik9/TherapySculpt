@@ -1,5 +1,16 @@
 # TherapySculpt — Deployment & Operations Guide
 
+## Latest — 2026-12-30 (India / AWS; `deploy/` consolidation)
+
+- Active deployment target: **AWS `ap-south-1` (India)** — single EC2 host with
+  self-hosted PostgreSQL + Redis (**$0 database cost**). Runbook:
+  [`setup/aws-deployment.md`](setup/aws-deployment.md).
+- All cloud-provider files consolidated under [`../deploy/`](../deploy/); Azure
+  scripts moved from `scripts/` to [`../deploy/azure/`](../deploy/azure/).
+- The Azure/UAE sections below are retained as the previous baseline.
+
+---
+
 **Version:** 1.0 (BUILD 2036)  
 **Region:** UAE North (uaenorth)  
 **Compliance:** UAE Federal Law No. 2 of 2019 (Art. 13), DoH ADHICS v2  
@@ -202,8 +213,8 @@ docker-compose up -d --build web-corporate
 
 TherapySculpt deploys to **Azure Container Apps** in **UAE North (uaenorth)** via PowerShell (`deploy-azure.ps1`) or Bash (`deploy-azure.sh`). Entry points:
 
-- `scripts/deploy-azure-production.ps1` / `deploy-azure-production.sh` — public custom domains
-- `scripts/deploy-azure-development.ps1` / `deploy-azure-development.sh` — isolated dev using ACA ingress URLs
+- `deploy/azure/deploy-azure-production.ps1` / `deploy-azure-production.sh` — public custom domains
+- `deploy/azure/deploy-azure-development.ps1` / `deploy-azure-development.sh` — isolated dev using ACA ingress URLs
 
 ### 6.1 Prerequisites
 
@@ -219,7 +230,7 @@ TherapySculpt deploys to **Azure Container Apps** in **UAE North (uaenorth)** vi
 $env:POSTGRES_ADMIN_PASSWORD = "<strong-password>"
 
 # Deploy production with custom domains
-.\scripts\deploy-azure-production.ps1 `
+.\deploy\azure\deploy-azure-production.ps1 `
     -Location uaenorth `
     -ResourceGroup "TherapySculpt" `
     -PublicApiUrl "https://api.therapysculpt.tech" `
@@ -234,7 +245,7 @@ $env:POSTGRES_ADMIN_PASSWORD = "<strong-password>"
 ```bash
 export POSTGRES_ADMIN_PASSWORD="<strong-password>"
 
-./scripts/deploy-azure-production.sh
+./deploy/azure/deploy-azure-production.sh
 ```
 
 ### 6.4 What the Deployment Script Does
@@ -295,7 +306,7 @@ pnpm --filter @therapy-sculpt/api-server typecheck
 pnpm --filter @therapy-sculpt/web-corporate build
 
 # Validate docker-compose syntax
-bash -n scripts/deploy-azure.sh
+bash -n deploy/azure/deploy-azure.sh
 
 # Verify local Docker stack
 docker-compose ps
@@ -325,8 +336,8 @@ docker-compose ps
 | `apps/web-corporate/src/lib/portals.ts` | Cross-app URL helpers (fixed to `_APP_URL` env vars) |
 | `docker-compose.yml` | Local multi-service orchestration including `web-corporate` |
 | `.env.example` | Local environment variable template |
-| `scripts/deploy-azure.ps1` / `deploy-azure.sh` | Azure infra provisioning + image build/push + Container Apps deploy (includes corporate) |
-| `scripts/deploy-azure-production.ps1` / `deploy-azure-production.sh` | Production entrypoint with custom domains |
+| `deploy/azure/deploy-azure.ps1` / `deploy-azure.sh` | Azure infra provisioning + image build/push + Container Apps deploy (includes corporate) |
+| `deploy/azure/deploy-azure-production.ps1` / `deploy-azure-production.sh` | Production entrypoint with custom domains |
 | `docs/setup/environment-reference.md` | Environment variable reference table |
 
 ---
@@ -361,7 +372,7 @@ az postgres flexible-server update `
 $env:POSTGRES_ADMIN_PASSWORD = Read-Host "Enter the new PostgreSQL password" -AsSecureString
 $env:POSTGRES_ADMIN_PASSWORD = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($env:POSTGRES_ADMIN_PASSWORD))
 
-.\scripts\deploy-azure.ps1 -Location "uaenorth" -ResourceGroup "TherapySculpt"
+.\deploy\azure\deploy-azure.ps1 -Location "uaenorth" -ResourceGroup "TherapySculpt"
 ```
 
 ### Option B: Delete and recreate the PostgreSQL server (destructive — loses all data)
@@ -373,7 +384,7 @@ az postgres flexible-server delete `
     --yes
 
 # Then re-run deployment with a fresh password
-.\scripts\deploy-azure.ps1 -Location "uaenorth" -ResourceGroup "TherapySculpt"
+.\deploy\azure\deploy-azure.ps1 -Location "uaenorth" -ResourceGroup "TherapySculpt"
 ```
 
 ---

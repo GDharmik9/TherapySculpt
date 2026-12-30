@@ -9,6 +9,17 @@
 
 ---
 
+## Latest — 2026-12-30
+
+- Target market is now **India**; production runs on **AWS `ap-south-1`** (single
+  EC2, self-hosted Postgres + Redis → **$0 database**). Runbook:
+  **[`setup/aws-deployment.md`](setup/aws-deployment.md)**.
+- All provider deployment files are consolidated in **[`../deploy/`](../deploy/)**
+  (`deploy/aws/`, `deploy/azure/`).
+- Azure/UAE material is retained below and under `cloud/` as the previous baseline.
+
+---
+
 ## Overview
 
 TherapySculpt is a preventive-care and stepped-care demonstration platform built as a pnpm/Turborepo monorepo. It provides deterministic clinical scoring, regional crisis routing, consent-governed data sharing, and verifiable audit logging for jury evaluation and hackathon demonstration.
@@ -24,6 +35,7 @@ TherapySculpt is a preventive-care and stepped-care demonstration platform built
 | **[Implementation Summary](implementation-summary.md)** | Consolidated implementation history, architecture, limitations, and verification evidence |
 | **[Local Development](setup/local-development.md)** | Workspace setup, environment configuration, and development commands |
 | **[Demo Deployment Guide](setup/demo-deployment.md)** | Docker preview, Azure Container Apps preparation, environment configuration, and production boundaries |
+| **[AWS Deployment](setup/aws-deployment.md)** | India single-host AWS runbook (`ap-south-1`, self-hosted DB, $0 database) |
 
 ## Documentation Structure
 

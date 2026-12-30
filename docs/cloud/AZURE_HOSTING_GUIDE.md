@@ -1,3 +1,12 @@
+## Latest — 2026-12-30 (Azure files moved to `deploy/azure/`)
+
+Azure deployment scripts now live in [`../../deploy/azure/`](../../deploy/azure/)
+(e.g. `deploy/azure/deploy-azure.ps1`). Active production has moved to **AWS India**
+— see [`../setup/aws-deployment.md`](../setup/aws-deployment.md). This guide is
+retained as the Azure/UAE reference and previous baseline.
+
+---
+
 ## Current deployment configuration and verification
 
 Latest preparation preserves the UAE North target while correcting packaging and navigation:
@@ -152,17 +161,17 @@ export POSTGRES_ADMIN_PASSWORD="YourStrongPassword2026!#"
 export LOCATION="uaenorth"
 
 # 2. Make the script executable
-chmod +x scripts/deploy-azure.sh
+chmod +x deploy/azure/deploy-azure.sh
 
 # 3. Execute deployment
-./scripts/deploy-azure.sh
+./deploy/azure/deploy-azure.sh
 ```
 
 ### Option B: Using Windows PowerShell
 
 ```powershell
 # 1. Run the PowerShell deployment script
-.\scripts\deploy-azure.ps1 -Location "uaenorth"
+.\deploy\azure\deploy-azure.ps1 -Location "uaenorth"
 ```
 
 ### What the script executes automatically:

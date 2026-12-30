@@ -1,3 +1,17 @@
+## Latest — 2026-12-30 (India / AWS single-host)
+
+Deployment now targets **AWS `ap-south-1` (Mumbai, India)** on a single EC2 host
+with **self-hosted PostgreSQL + Redis → $0 database cost**. All provider files
+live under [`../../deploy/`](../../deploy/).
+
+- AWS env template: [`../../deploy/aws/.env.aws.example`](../../deploy/aws/.env.aws.example)
+- AWS runbook: [`aws-deployment.md`](aws-deployment.md)
+- Public hosts: corporate `therapysculpt.in`; product `patient.`/`clinician.`/`admin.`/`api.therapysculpt.tech`
+
+The Azure/UAE tables below are retained as the previous baseline.
+
+---
+
 ## Current public application URL variables
 
 | Variable | Local development default | Docker preview default | Azure public-domain value |

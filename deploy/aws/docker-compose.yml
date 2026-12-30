@@ -15,7 +15,7 @@
 # Config comes from a repo-root .env file (copy deploy/aws/.env.aws.example):
 #   cp deploy/aws/.env.aws.example .env   # edit POSTGRES_PASSWORD + DATABASE_URL
 #
-# Run:  docker compose -f docker-compose.aws.yml up -d --build
+# Run:  docker compose -f deploy/aws/docker-compose.yml up -d --build
 # ==============================================================================
 
 name: therapysculpt-aws
@@ -91,7 +91,7 @@ services:
   # ----------------------------------------------------------------------------
   api-server:
     build:
-      context: .
+      context: ../..
       dockerfile: apps/api-server/Dockerfile
     container_name: ts-api-server
     restart: unless-stopped
@@ -121,7 +121,7 @@ services:
   # ----------------------------------------------------------------------------
   web-corporate:
     build:
-      context: .
+      context: ../..
       dockerfile: apps/web-corporate/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
@@ -145,7 +145,7 @@ services:
   # ----------------------------------------------------------------------------
   web-patient:
     build:
-      context: .
+      context: ../..
       dockerfile: apps/web-patient/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
@@ -170,7 +170,7 @@ services:
   # ----------------------------------------------------------------------------
   web-clinician:
     build:
-      context: .
+      context: ../..
       dockerfile: apps/web-clinician/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
@@ -194,7 +194,7 @@ services:
   # ----------------------------------------------------------------------------
   web-admin:
     build:
-      context: .
+      context: ../..
       dockerfile: apps/web-admin/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
@@ -215,11 +215,11 @@ services:
 
   # ----------------------------------------------------------------------------
   # Background workers (optional; off by default to save memory/cost).
-  # Enable:  docker compose -f docker-compose.aws.yml --profile workers up -d
+  # Enable:  docker compose -f deploy/aws/docker-compose.yml --profile workers up -d
   # ----------------------------------------------------------------------------
   worker-scoring:
     build:
-      context: .
+      context: ../..
       dockerfile: services/worker-scoring/Dockerfile
     container_name: ts-worker-scoring
     restart: unless-stopped
@@ -240,7 +240,7 @@ services:
 
   worker-crisis-dispatch:
     build:
-      context: .
+      context: ../..
       dockerfile: services/worker-crisis-dispatch/Dockerfile
     container_name: ts-worker-crisis-dispatch
     restart: unless-stopped
@@ -263,11 +263,11 @@ services:
   # ----------------------------------------------------------------------------
   # One-off DB tool (schema push + synthetic seed). tools profile only.
   # Run once after first boot:
-  #   docker compose -f docker-compose.aws.yml --profile tools run --rm db-migrate
+  #   docker compose -f deploy/aws/docker-compose.yml --profile tools run --rm db-migrate
   # ----------------------------------------------------------------------------
   db-migrate:
     build:
-      context: .
+      context: ../..
       dockerfile: deploy/aws/db-tasks.Dockerfile
     profiles: ["tools"]
     environment:
@@ -297,7 +297,7 @@ services:
       API_DOMAIN: ${API_DOMAIN:-api.therapysculpt.tech}
       ACME_EMAIL: ${ACME_EMAIL:-admin@therapysculpt.in}
     volumes:
-      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

@@ -67,13 +67,13 @@ building 5 Next.js images; use it only if you build elsewhere and pull images.
 
 | Path | Purpose |
 |---|---|
-| `docker-compose.aws.yml` | Full stack: postgres, redis, api, 4 web apps, caddy, optional workers, db tool |
+| `deploy/aws/docker-compose.yml` | Full stack: postgres, redis, api, 4 web apps, caddy, optional workers, db tool |
 | `deploy/aws/Caddyfile` | Reverse proxy + automatic HTTPS + hostname routing |
 | `deploy/aws/.env.aws.example` | Environment template (copy to repo-root `.env`) |
 | `deploy/aws/db-tasks.Dockerfile` | One-off image that runs `prisma db push` + seed |
-| `scripts/aws/provision-ec2.ps1` | Creates key pair, security group, EC2, Elastic IP (PowerShell/AWS CLI) |
-| `scripts/aws/ec2-user-data.sh` | First-boot bootstrap (Docker, swap, clone, build, seed) |
-| `scripts/aws/deploy.sh` | On-box redeploy (pull, rebuild, restart) |
+| `deploy/aws/provision-ec2.ps1` | Creates key pair, security group, EC2, Elastic IP (PowerShell/AWS CLI) |
+| `deploy/aws/ec2-user-data.sh` | First-boot bootstrap (Docker, swap, clone, build, seed) |
+| `deploy/aws/deploy.sh` | On-box redeploy (pull, rebuild, restart) |
 
 ## Prerequisites
 
@@ -91,7 +91,7 @@ Run from the repository root in **PowerShell**:
 
 ```powershell
 # t4g.small is the free-plan option; t4g.medium (4 GB) is the recommended default
-.\scripts\aws\provision-ec2.ps1 -Region ap-south-1 -InstanceType t4g.medium
+.\deploy\aws\provision-ec2.ps1 -Region ap-south-1 -InstanceType t4g.medium
 ```
 
 This creates the key pair (`therapysculpt-key.pem`), a security group
@@ -148,7 +148,7 @@ The bootstrap runs this automatically. To run it manually after a schema change:
 ```bash
 ssh -i therapysculpt-key.pem ubuntu@<ELASTIC_IP>
 cd /opt/therapysculpt
-docker compose -f docker-compose.aws.yml --profile tools run --rm db-migrate
+docker compose -f deploy/aws/docker-compose.yml --profile tools run --rm db-migrate
 ```
 
 ## Database load — design notes
@@ -170,35 +170,35 @@ docker compose -f docker-compose.aws.yml --profile tools run --rm db-migrate
 cd /opt/therapysculpt
 
 # Redeploy after a code push (pull + rebuild + restart + reseed)
-./scripts/aws/deploy.sh
+./deploy/aws/deploy.sh
 
 # Rebuild from the current checkout only (no pull)
-./scripts/aws/deploy.sh --no-pull
+./deploy/aws/deploy.sh --no-pull
 
 # Status / logs
-docker compose -f docker-compose.aws.yml ps
-docker compose -f docker-compose.aws.yml logs -f caddy api-server
+docker compose -f deploy/aws/docker-compose.yml ps
+docker compose -f deploy/aws/docker-compose.yml logs -f caddy api-server
 
 # Enable background workers (off by default to save memory)
-docker compose -f docker-compose.aws.yml --profile workers up -d
+docker compose -f deploy/aws/docker-compose.yml --profile workers up -d
 ```
 
 Rebuild a single app only:
 
 ```bash
-docker compose -f docker-compose.aws.yml up -d --build web-patient
+docker compose -f deploy/aws/docker-compose.yml up -d --build web-patient
 ```
 
 ## Database backup & restore (self-hosted)
 
 ```bash
 # Backup
-docker compose -f docker-compose.aws.yml exec -T postgres \
+docker compose -f deploy/aws/docker-compose.yml exec -T postgres \
   pg_dump -U tsadmin therapysculpt | gzip > backup-$(date +%F).sql.gz
 
 # Restore
 gunzip -c backup-YYYY-MM-DD.sql.gz | \
-  docker compose -f docker-compose.aws.yml exec -T postgres \
+  docker compose -f deploy/aws/docker-compose.yml exec -T postgres \
   psql -U tsadmin therapysculpt
 ```
 
