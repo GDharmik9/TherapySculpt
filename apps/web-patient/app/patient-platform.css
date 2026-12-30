@@ -110,11 +110,11 @@ a {
 }
 .patient-shell__role-link {
   border: 1px solid var(--ts-border);
-  border-radius: 999px;
+  border-radius: var(--ts-radius-pill, 999px);
   background: var(--ts-surface);
-  padding: 5px 10px;
+  padding: 6px 12px;
   color: var(--ts-text-secondary);
-  font-size: 11px;
+  font-size: var(--ts-font-xs);
   font-weight: 650;
   text-decoration: none;
 }
@@ -184,10 +184,10 @@ a {
 }
 .patient-shell__nav-link {
   flex: 0 0 auto;
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: var(--ts-radius-sm, 8px);
+  padding: 8px 12px;
   color: var(--ts-text-secondary);
-  font-size: 12px;
+  font-size: var(--ts-font-sm);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;

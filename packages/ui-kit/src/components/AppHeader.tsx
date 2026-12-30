@@ -57,8 +57,8 @@ export function AppHeader({
         background: copy.color,
         display: 'flex',
         flexDirection: 'column',
-        gap: 10,
-        padding: '10px 16px',
+        gap: 'var(--ts-space-3)',
+        padding: '12px 24px',
       }}
     >
       <div
@@ -99,6 +99,7 @@ export function AppHeader({
           clinicianAppUrl={clinicianAppUrl || appUrls.clinician}
           adminAppUrl={adminAppUrl || appUrls.admin}
           backgroundColor={copy.color}
+          currentApp={app}
         />
 
         <div>

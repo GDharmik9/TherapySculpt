@@ -49,17 +49,21 @@ import type { DemoAppUrls } from '../demo-urls.js';
 
 export type { DemoAppUrls } from '../demo-urls.js';
 
+export type DemoApp = 'patient' | 'clinician' | 'admin';
+
+/** Which portal a persona's link points at (used to hide the current site). */
+export function personaApp(role: DemoPersona['role']): DemoApp {
+  if (role === 'PATIENT') return 'patient';
+  if (role === 'ADMIN') return 'admin';
+  return 'clinician';
+}
+
 function personaLink(
   persona: DemoPersona,
   locale: DemoLocale,
   appUrls: DemoAppUrls,
 ): string {
-  const base =
-    persona.role === 'PATIENT'
-      ? appUrls.patient
-      : persona.role === 'ADMIN'
-        ? appUrls.admin
-        : appUrls.clinician;
+  const base = appUrls[personaApp(persona.role)];
   return `${base}/${locale}${persona.path}?demo=${persona.id}`;
 }
 
@@ -77,15 +81,16 @@ export function DemoJourneyLink({
       style={{
         color: '#6ee7b7',
         background: '#064e3b',
-        padding: '7px 10px',
-        borderRadius: 6,
+        padding: '8px 12px',
+        minHeight: 'var(--ts-control-height)',
+        borderRadius: 'var(--ts-radius-sm)',
         textDecoration: 'none',
-        fontSize: 12,
+        fontSize: 'var(--ts-font-sm)',
         border: '1px solid #059669',
         fontWeight: 700,
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 6,
+        gap: 'var(--ts-space-2)',
       }}
     >
       Jury Guide
@@ -99,18 +104,24 @@ export function DemoPersonaSwitcher({
   clinicianAppUrl,
   adminAppUrl,
   backgroundColor,
+  currentApp,
 }: {
   locale?: DemoLocale;
   patientAppUrl?: string;
   clinicianAppUrl?: string;
   adminAppUrl?: string;
   backgroundColor?: string;
+  /** Hide the link for the portal the visitor is already on. */
+  currentApp?: DemoApp;
 }) {
   const appUrls = {
     patient: patientAppUrl || getDemoAppUrls().patient,
     clinician: clinicianAppUrl || getDemoAppUrls().clinician,
     admin: adminAppUrl || getDemoAppUrls().admin,
   };
+  const personas = currentApp
+    ? DEMO_PERSONAS.filter((persona) => personaApp(persona.role) !== currentApp)
+    : DEMO_PERSONAS;
 
   return (
     <nav
@@ -152,7 +163,7 @@ export function DemoPersonaSwitcher({
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 6,
+            gap: 'var(--ts-space-2)',
             justifyContent: 'center',
           }}
         >
@@ -160,7 +171,7 @@ export function DemoPersonaSwitcher({
             locale={locale}
             patientAppUrl={patientAppUrl}
           />
-          {DEMO_PERSONAS.map((persona) => (
+          {personas.map((persona) => (
             <a
               key={persona.id}
               href={personaLink(persona, locale, appUrls)}
@@ -169,15 +180,15 @@ export function DemoPersonaSwitcher({
                 color: '#e2e8f0',
                 background: '#1e293b',
                 padding: '8px 12px',
-                minHeight: 44,
-                borderRadius: 8,
+                minHeight: 'var(--ts-control-height)',
+                borderRadius: 'var(--ts-radius-sm)',
                 textDecoration: 'none',
-                fontSize: 13,
+                fontSize: 'var(--ts-font-sm)',
                 fontWeight: 600,
                 border: '1px solid #475569',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 'var(--ts-space-2)',
               }}
             >
               {persona.label[locale]}
@@ -191,7 +202,7 @@ export function DemoPersonaSwitcher({
           maxWidth: 1200,
           margin: '6px auto 0',
           color: '#94a3b8',
-          fontSize: 11,
+          fontSize: 'var(--ts-font-2xs)',
           lineHeight: 1.4,
         }}
       >

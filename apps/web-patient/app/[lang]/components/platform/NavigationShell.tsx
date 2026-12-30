@@ -31,8 +31,9 @@ export function NavigationShell({ locale }: { locale: 'en' | 'ar' }) {
   const urls = getDemoAppUrls();
   const isArabic = locale === 'ar';
   const base = `/${locale}`;
+  // The current portal's own link is omitted: this is the Patient site, so no
+  // "Patient App" button here. Cross-site links (clinician/admin) are kept.
   const roles = [
-    { href: base, en: 'Patient App', ar: 'تطبيق المريض' },
     { href: `${base}/demo-journey`, en: 'Jury Guide', ar: 'دليل التقييم' },
     {
       href: `${urls.clinician}/${locale}/triage-board?demo=TRIAGE_NURSE`,
