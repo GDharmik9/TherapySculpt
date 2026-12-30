@@ -424,6 +424,10 @@ if ! az containerapp show --name ca-web-patient --resource-group "${RESOURCE_GRO
       HOSTNAME=0.0.0.0 \
       UAE_REGION=uaenorth \
       NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+      NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+      NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+      NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+      NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
     -o none
 else
   az containerapp update \
@@ -431,7 +435,7 @@ else
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/web-patient:latest" \
     --revision-suffix "${REV_SUFFIX}" \
-    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" "NEXT_PUBLIC_PATIENT_APP_URL=${PATIENT_PUBLIC_URL}" "NEXT_PUBLIC_CLINICIAN_APP_URL=${CLINICIAN_PUBLIC_URL}" "NEXT_PUBLIC_ADMIN_APP_URL=${ADMIN_PUBLIC_URL}" "NEXT_PUBLIC_CORPORATE_URL=${CORPORATE_PUBLIC_URL}" \
     -o none
 fi
 
@@ -458,6 +462,10 @@ if ! az containerapp show --name ca-web-clinician --resource-group "${RESOURCE_G
       HOSTNAME=0.0.0.0 \
       UAE_REGION=uaenorth \
       NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+      NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+      NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+      NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+      NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
     -o none
 else
   az containerapp update \
@@ -465,7 +473,7 @@ else
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/web-clinician:latest" \
     --revision-suffix "${REV_SUFFIX}" \
-    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" "NEXT_PUBLIC_PATIENT_APP_URL=${PATIENT_PUBLIC_URL}" "NEXT_PUBLIC_CLINICIAN_APP_URL=${CLINICIAN_PUBLIC_URL}" "NEXT_PUBLIC_ADMIN_APP_URL=${ADMIN_PUBLIC_URL}" "NEXT_PUBLIC_CORPORATE_URL=${CORPORATE_PUBLIC_URL}" \
     -o none
 fi
 
@@ -492,6 +500,10 @@ if ! az containerapp show --name ca-web-admin --resource-group "${RESOURCE_GROUP
       HOSTNAME=0.0.0.0 \
       UAE_REGION=uaenorth \
       NEXT_PUBLIC_API_URL="${API_PUBLIC_URL}" \
+      NEXT_PUBLIC_PATIENT_APP_URL="${PATIENT_PUBLIC_URL}" \
+      NEXT_PUBLIC_CLINICIAN_APP_URL="${CLINICIAN_PUBLIC_URL}" \
+      NEXT_PUBLIC_ADMIN_APP_URL="${ADMIN_PUBLIC_URL}" \
+      NEXT_PUBLIC_CORPORATE_URL="${CORPORATE_PUBLIC_URL}" \
     -o none
 else
   az containerapp update \
@@ -499,7 +511,7 @@ else
     --resource-group "${RESOURCE_GROUP}" \
     --image "${ACR_LOGIN_SERVER}/web-admin:latest" \
     --revision-suffix "${REV_SUFFIX}" \
-    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" \
+    --set-env-vars "NEXT_PUBLIC_API_URL=${API_PUBLIC_URL}" "NEXT_PUBLIC_PATIENT_APP_URL=${PATIENT_PUBLIC_URL}" "NEXT_PUBLIC_CLINICIAN_APP_URL=${CLINICIAN_PUBLIC_URL}" "NEXT_PUBLIC_ADMIN_APP_URL=${ADMIN_PUBLIC_URL}" "NEXT_PUBLIC_CORPORATE_URL=${CORPORATE_PUBLIC_URL}" \
     -o none
 fi
 

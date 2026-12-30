@@ -10,8 +10,8 @@ export interface DemoAppUrls {
 
 export const DEFAULT_APP_URLS: DemoAppUrls = {
   patient: 'http://localhost:3000',
-  clinician: 'http://localhost:3101',
-  admin: 'http://localhost:3103',
+  clinician: 'http://localhost:3001',
+  admin: 'http://localhost:3002',
 };
 
 function trimTrailingSlash(value: string): string {

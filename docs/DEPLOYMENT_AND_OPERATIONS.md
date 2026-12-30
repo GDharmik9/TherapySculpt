@@ -332,3 +332,64 @@ docker-compose ps
 ---
 
 > **Security & Compliance Notice:** This scaffold is a demo/evaluation implementation. Real production deployment requires separate clinical, legal, privacy, security, and regulatory review before handling real patient data. Do not commit real secrets, patient identifiers, or credentials to this repository.
+
+
+Yes — **this is exactly the password issue.**
+
+The error `P1000: Authentication failed against database server, the provided database credentials for \`tsadmin\` are not valid` means:
+
+- The PostgreSQL server `psql-therapysculpt-uaenorth` **already exists** from a prior deployment
+- The password you're providing via `$env:POSTGRES_ADMIN_PASSWORD` does **not match** what was set when that server was originally created
+- The deploy script is idempotent (it reuses existing resources), so it skips server creation and tries to connect with your password — which fails
+
+---
+
+## Fix Options
+
+### Option A: Reset the PostgreSQL admin password (recommended — keeps existing data)
+
+Run this in PowerShell, then re-deploy with the new password:
+
+```powershell
+# Reset the admin password on the existing server
+az postgres flexible-server update `
+    --name psql-therapysculpt-uaenorth `
+    --resource-group "TherapySculpt" `
+    --admin-password "<NEW_STRONG_PASSWORD_HERE>"
+
+# Then re-run deployment with the new password
+$env:POSTGRES_ADMIN_PASSWORD = Read-Host "Enter the new PostgreSQL password" -AsSecureString
+$env:POSTGRES_ADMIN_PASSWORD = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($env:POSTGRES_ADMIN_PASSWORD))
+
+.\scripts\deploy-azure.ps1 -Location "uaenorth" -ResourceGroup "TherapySculpt"
+```
+
+### Option B: Delete and recreate the PostgreSQL server (destructive — loses all data)
+
+```powershell
+az postgres flexible-server delete `
+    --name psql-therapysculpt-uaenorth `
+    --resource-group "TherapySculpt" `
+    --yes
+
+# Then re-run deployment with a fresh password
+.\scripts\deploy-azure.ps1 -Location "uaenorth" -ResourceGroup "TherapySculpt"
+```
+
+---
+
+## Important: Don't run the seed yet
+
+The deployment failed at the `db:push` step (Prisma migration), so the database schema wasn't applied. Once you fix the password and the deploy script completes successfully, **then** run the seed:
+
+```powershell
+$dbHost = "psql-therapysculpt-uaenorth.postgres.database.azure.com"
+$env:DATABASE_URL = "postgresql://tsadmin:$($env:POSTGRES_ADMIN_PASSWORD)@$dbHost:5432/therapysculpt?sslmode=require"
+
+pnpm --dir packages/database run db:push
+pnpm --dir packages/database run db:seed
+```
+
+---
+
+**Bottom line:** The navigation URL fixes I made earlier are separate from this. This error is purely a PostgreSQL authentication mismatch — you need to either reset the server's admin password or recreate the server before deployment can proceed.

@@ -1,0 +1,36 @@
+# ==============================================================================
+# TherapySculpt - Caddy reverse proxy for the single-host AWS stack.
+# Automatic HTTPS via Let's Encrypt. Domains are injected as environment
+# variables from docker-compose.aws.yml (see deploy/aws/.env.aws.example).
+# ==============================================================================
+
+{
+	email {$ACME_EMAIL}
+}
+
+# --- Corporate website (India TLD) -------------------------------------------
+{$CORPORATE_DOMAIN}, www.{$CORPORATE_DOMAIN} {
+	encode gzip
+	reverse_proxy web-corporate:3004
+}
+
+# --- Product portals (India) -------------------------------------------------
+{$PATIENT_DOMAIN} {
+	encode gzip
+	reverse_proxy web-patient:3000
+}
+
+{$CLINICIAN_DOMAIN} {
+	encode gzip
+	reverse_proxy web-clinician:3000
+}
+
+{$ADMIN_DOMAIN} {
+	encode gzip
+	reverse_proxy web-admin:3000
+}
+
+{$API_DOMAIN} {
+	encode gzip
+	reverse_proxy api-server:4000
+}

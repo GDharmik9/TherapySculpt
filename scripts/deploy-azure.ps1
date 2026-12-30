@@ -215,10 +215,10 @@ if (-not $patientExists) {
     az containerapp create --name ca-web-patient --resource-group $ResourceGroup --environment $ContainerAppsEnv `
         --image "$acrLoginServer/web-patient:latest" --registry-server $acrLoginServer --registry-username $acrUsername --registry-password $acrPassword `
         --target-port 3000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
-        --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+        --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" NEXT_PUBLIC_PATIENT_APP_URL="$patientUrl" NEXT_PUBLIC_CLINICIAN_APP_URL="$clinicianUrl" NEXT_PUBLIC_ADMIN_APP_URL="$adminUrl" NEXT_PUBLIC_CORPORATE_URL="$corporateUrl" -o none
 } else {
     az containerapp update --name ca-web-patient --resource-group $ResourceGroup --image "$acrLoginServer/web-patient:latest" --revision-suffix "$revSuffix" `
-        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" NEXT_PUBLIC_PATIENT_APP_URL="$patientUrl" NEXT_PUBLIC_CLINICIAN_APP_URL="$clinicianUrl" NEXT_PUBLIC_ADMIN_APP_URL="$adminUrl" NEXT_PUBLIC_CORPORATE_URL="$corporateUrl" -o none
 }
 
 $clinicianExists = az containerapp show --name ca-web-clinician --resource-group $ResourceGroup 2>$null
@@ -226,10 +226,10 @@ if (-not $clinicianExists) {
     az containerapp create --name ca-web-clinician --resource-group $ResourceGroup --environment $ContainerAppsEnv `
         --image "$acrLoginServer/web-clinician:latest" --registry-server $acrLoginServer --registry-username $acrUsername --registry-password $acrPassword `
         --target-port 3000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
-        --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+        --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" NEXT_PUBLIC_PATIENT_APP_URL="$patientUrl" NEXT_PUBLIC_CLINICIAN_APP_URL="$clinicianUrl" NEXT_PUBLIC_ADMIN_APP_URL="$adminUrl" NEXT_PUBLIC_CORPORATE_URL="$corporateUrl" -o none
 } else {
     az containerapp update --name ca-web-clinician --resource-group $ResourceGroup --image "$acrLoginServer/web-clinician:latest" --revision-suffix "$revSuffix" `
-        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" NEXT_PUBLIC_PATIENT_APP_URL="$patientUrl" NEXT_PUBLIC_CLINICIAN_APP_URL="$clinicianUrl" NEXT_PUBLIC_ADMIN_APP_URL="$adminUrl" NEXT_PUBLIC_CORPORATE_URL="$corporateUrl" -o none
 }
 
 $adminExists = az containerapp show --name ca-web-admin --resource-group $ResourceGroup 2>$null
@@ -237,10 +237,10 @@ if (-not $adminExists) {
     az containerapp create --name ca-web-admin --resource-group $ResourceGroup --environment $ContainerAppsEnv `
         --image "$acrLoginServer/web-admin:latest" --registry-server $acrLoginServer --registry-username $acrUsername --registry-password $acrPassword `
         --target-port 3000 --ingress external --cpu 0.5 --memory 1.0Gi --min-replicas 1 --max-replicas 5 `
-        --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+        --env-vars NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 UAE_REGION=uaenorth NEXT_PUBLIC_API_URL="$apiPublicUrl" NEXT_PUBLIC_PATIENT_APP_URL="$patientUrl" NEXT_PUBLIC_CLINICIAN_APP_URL="$clinicianUrl" NEXT_PUBLIC_ADMIN_APP_URL="$adminUrl" NEXT_PUBLIC_CORPORATE_URL="$corporateUrl" -o none
 } else {
     az containerapp update --name ca-web-admin --resource-group $ResourceGroup --image "$acrLoginServer/web-admin:latest" --revision-suffix "$revSuffix" `
-        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" -o none
+        --set-env-vars NEXT_PUBLIC_API_URL="$apiPublicUrl" NEXT_PUBLIC_PATIENT_APP_URL="$patientUrl" NEXT_PUBLIC_CLINICIAN_APP_URL="$clinicianUrl" NEXT_PUBLIC_ADMIN_APP_URL="$adminUrl" NEXT_PUBLIC_CORPORATE_URL="$corporateUrl" -o none
 }
 
 $corporateExists = az containerapp show --name ca-web-corporate --resource-group $ResourceGroup 2>$null

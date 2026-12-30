@@ -8,6 +8,8 @@ coverage/
 .env.*
 !.env.example
 !.env.production.example
+!deploy/aws/.env.aws.example
+*.pem
 *.log
 *.tsbuildinfo
 .omni/

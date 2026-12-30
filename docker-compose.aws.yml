@@ -1,0 +1,326 @@
+# ==============================================================================
+# TherapySculpt - AWS single-host production stack (India / ap-south-1)
+# Option A: self-hosted PostgreSQL + Redis inside Docker on ONE EC2 instance.
+#
+#   Database cost:  $0  (no Amazon RDS)
+#   Cache cost:     $0  (no Amazon ElastiCache)
+#
+# Caddy terminates TLS (automatic Let's Encrypt) and routes by hostname:
+#   therapysculpt.in, www.therapysculpt.in   -> web-corporate :3004
+#   patient.therapysculpt.tech               -> web-patient   :3000
+#   clinician.therapysculpt.tech             -> web-clinician :3000
+#   admin.therapysculpt.tech                 -> web-admin     :3000
+#   api.therapysculpt.tech                   -> api-server    :4000
+#
+# Config comes from a repo-root .env file (copy deploy/aws/.env.aws.example):
+#   cp deploy/aws/.env.aws.example .env   # edit POSTGRES_PASSWORD + DATABASE_URL
+#
+# Run:  docker compose -f docker-compose.aws.yml up -d --build
+# ==============================================================================
+
+name: therapysculpt-aws
+
+services:
+  # ----------------------------------------------------------------------------
+  # Self-hosted PostgreSQL 16 (database cost: $0)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: ts-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tsadmin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-therapysculpt}
+      TZ: ${TZ:-Asia/Kolkata}
+    # Small-instance tuning: the demo dataset is tiny and fits in shared_buffers,
+    # so nearly every read is served from RAM.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - max_connections=50
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - ssl=off
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tsadmin} -d ${POSTGRES_DB:-therapysculpt}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Self-hosted Redis 7 (cache cost: $0). Cache-only; never stores clinical data.
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: ts-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 192mb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Fastify API server (internal :4000, published via Caddy)
+  # ----------------------------------------------------------------------------
+  api-server:
+    build:
+      context: .
+      dockerfile: apps/api-server/Dockerfile
+    container_name: ts-api-server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      HOST: 0.0.0.0
+      UAE_REGION: ${UAE_REGION:-apsouth1}
+      TZ: ${TZ:-Asia/Kolkata}
+      # Set DEMO_DATA_SOURCE=offline to bypass PostgreSQL entirely (no DB reads).
+      DEMO_DATA_SOURCE: ${DEMO_DATA_SOURCE:-}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      CRISIS_DISPATCH_WEBHOOK_URL: ${CRISIS_DISPATCH_WEBHOOK_URL:-http://worker-crisis-dispatch:4000/webhook}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 640m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Corporate website -> therapysculpt.in  (Next.js :3004)
+  # ----------------------------------------------------------------------------
+  web-corporate:
+    build:
+      context: .
+      dockerfile: apps/web-corporate/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL}
+        NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL}
+        NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL}
+        NEXT_PUBLIC_UAE_REGION: ${UAE_REGION:-apsouth1}
+    container_name: ts-web-corporate
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3004"
+      HOSTNAME: 0.0.0.0
+    mem_limit: 512m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Patient portal -> patient.therapysculpt.tech  (Next.js :3000, serves /mobile/)
+  # ----------------------------------------------------------------------------
+  web-patient:
+    build:
+      context: .
+      dockerfile: apps/web-patient/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL}
+        NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL}
+        NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL}
+        NEXT_PUBLIC_MOBILE_PREVIEW_URL: ${NEXT_PUBLIC_MOBILE_PREVIEW_URL:-/mobile/}
+        NEXT_PUBLIC_UAE_REGION: ${UAE_REGION:-apsouth1}
+    container_name: ts-web-patient
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    mem_limit: 640m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Clinician portal -> clinician.therapysculpt.tech  (Next.js :3000)
+  # ----------------------------------------------------------------------------
+  web-clinician:
+    build:
+      context: .
+      dockerfile: apps/web-clinician/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL}
+        NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL}
+        NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL}
+        NEXT_PUBLIC_UAE_REGION: ${UAE_REGION:-apsouth1}
+    container_name: ts-web-clinician
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    mem_limit: 512m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Governance/Admin portal -> admin.therapysculpt.tech  (Next.js :3000)
+  # ----------------------------------------------------------------------------
+  web-admin:
+    build:
+      context: .
+      dockerfile: apps/web-admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_PATIENT_APP_URL: ${NEXT_PUBLIC_PATIENT_APP_URL}
+        NEXT_PUBLIC_CLINICIAN_APP_URL: ${NEXT_PUBLIC_CLINICIAN_APP_URL}
+        NEXT_PUBLIC_ADMIN_APP_URL: ${NEXT_PUBLIC_ADMIN_APP_URL}
+        NEXT_PUBLIC_CORPORATE_URL: ${NEXT_PUBLIC_CORPORATE_URL}
+        NEXT_PUBLIC_UAE_REGION: ${UAE_REGION:-apsouth1}
+    container_name: ts-web-admin
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    mem_limit: 512m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Background workers (optional; off by default to save memory/cost).
+  # Enable:  docker compose -f docker-compose.aws.yml --profile workers up -d
+  # ----------------------------------------------------------------------------
+  worker-scoring:
+    build:
+      context: .
+      dockerfile: services/worker-scoring/Dockerfile
+    container_name: ts-worker-scoring
+    restart: unless-stopped
+    profiles: ["workers"]
+    environment:
+      NODE_ENV: production
+      UAE_REGION: ${UAE_REGION:-apsouth1}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 256m
+    networks:
+      - ts-net
+
+  worker-crisis-dispatch:
+    build:
+      context: .
+      dockerfile: services/worker-crisis-dispatch/Dockerfile
+    container_name: ts-worker-crisis-dispatch
+    restart: unless-stopped
+    profiles: ["workers"]
+    environment:
+      NODE_ENV: production
+      UAE_REGION: ${UAE_REGION:-apsouth1}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      CRISIS_DISPATCH_WEBHOOK_URL: ${CRISIS_DISPATCH_WEBHOOK_URL:-http://api-server:4000/webhook}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 256m
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # One-off DB tool (schema push + synthetic seed). tools profile only.
+  # Run once after first boot:
+  #   docker compose -f docker-compose.aws.yml --profile tools run --rm db-migrate
+  # ----------------------------------------------------------------------------
+  db-migrate:
+    build:
+      context: .
+      dockerfile: deploy/aws/db-tasks.Dockerfile
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ts-net
+
+  # ----------------------------------------------------------------------------
+  # Caddy reverse proxy + automatic HTTPS (Let's Encrypt)
+  # ----------------------------------------------------------------------------
+  caddy:
+    image: caddy:2-alpine
+    container_name: ts-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CORPORATE_DOMAIN: ${CORPORATE_DOMAIN:-therapysculpt.in}
+      PATIENT_DOMAIN: ${PATIENT_DOMAIN:-patient.therapysculpt.tech}
+      CLINICIAN_DOMAIN: ${CLINICIAN_DOMAIN:-clinician.therapysculpt.tech}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-admin.therapysculpt.tech}
+      API_DOMAIN: ${API_DOMAIN:-api.therapysculpt.tech}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@therapysculpt.in}
+    volumes:
+      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web-corporate
+      - web-patient
+      - web-clinician
+      - web-admin
+      - api-server
+    mem_limit: 128m
+    networks:
+      - ts-net
+
+volumes:
+  postgres_data:
+    name: ts_aws_postgres_data
+  redis_data:
+    name: ts_aws_redis_data
+  caddy_data:
+    name: ts_aws_caddy_data
+  caddy_config:
+    name: ts_aws_caddy_config
+
+networks:
+  ts-net:
+    name: ts_aws_net
+    driver: bridge

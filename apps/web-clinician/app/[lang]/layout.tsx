@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import {  AppHeader } from '@therapy-sculpt/ui-kit';
+import {  AppHeader, getCorporateUrl, getDemoAppUrls } from '@therapy-sculpt/ui-kit';
 import '@therapy-sculpt/ui-kit/demo-shell.css';
 
 export const metadata: Metadata = {
@@ -18,6 +18,7 @@ export default async function Layout({
 }) {
   const { lang } = await params;
   const locale = lang === 'ar' ? 'ar' : 'en';
+  const urls = getDemoAppUrls();
   return (
     <html
       lang={locale}
@@ -26,11 +27,11 @@ export default async function Layout({
       <body style={{ margin: 0 }} suppressHydrationWarning>
         <AppHeader
           app="clinician"
-          corporateUrl={process.env.NEXT_PUBLIC_CORPORATE_URL}
+          corporateUrl={getCorporateUrl(locale)}
           locale={locale}
-          patientAppUrl={process.env.NEXT_PUBLIC_PATIENT_APP_URL}
-          clinicianAppUrl={process.env.NEXT_PUBLIC_CLINICIAN_APP_URL}
-          adminAppUrl={process.env.NEXT_PUBLIC_ADMIN_APP_URL}
+          patientAppUrl={urls.patient}
+          clinicianAppUrl={urls.clinician}
+          adminAppUrl={urls.admin}
         />
 
         {children}
