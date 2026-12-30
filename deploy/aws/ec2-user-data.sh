@@ -77,11 +77,11 @@ fi
 
 # --- 6. Build + start the stack ---------------------------------------------
 echo "==> Building and starting containers (this can take 20-40 minutes on first run)"
-docker compose -f deploy/aws/docker-compose.yml up -d --build
+docker compose -f deploy/aws/docker-compose.yml --env-file .env up -d --build
 
 # --- 7. Push schema + seed synthetic data (idempotent) -----------------------
 echo "==> Running Prisma schema push + synthetic seed"
-docker compose -f deploy/aws/docker-compose.yml --profile tools run --rm db-migrate || \
+docker compose -f deploy/aws/docker-compose.yml --env-file .env --profile tools run --rm db-migrate || \
   echo "WARN: db-migrate failed; API will fall back to the offline dataset."
 
 echo "==> TherapySculpt bootstrap complete $(date -u)"

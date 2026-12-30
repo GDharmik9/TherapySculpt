@@ -18,10 +18,10 @@ if [ "${1:-}" != "--no-pull" ]; then
 fi
 
 echo "==> Building and restarting stack"
-docker compose -f "$COMPOSE_FILE" up -d --build
+docker compose -f "$COMPOSE_FILE" --env-file .env up -d --build
 
 echo "==> Applying schema + seeding (idempotent)"
-docker compose -f "$COMPOSE_FILE" --profile tools run --rm db-migrate || \
+docker compose -f "$COMPOSE_FILE" --env-file .env --profile tools run --rm db-migrate || \
   echo "WARN: db-migrate failed; API will fall back to the offline dataset."
 
 echo "==> Status"
