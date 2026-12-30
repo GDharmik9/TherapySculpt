@@ -26,5 +26,9 @@ COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN pnpm install --frozen-lockfile=false
 COPY --from=pruner /app/out/full/ ./
 
+# Build workspace dependencies (demo-data, database, etc.) so their dist/
+# outputs exist for the seed script (tsx runs TS sources but imports dist).
+RUN npx turbo run build --filter=@therapy-sculpt/database...
+
 # Push the schema, then seed the deterministic synthetic dataset.
 CMD ["sh", "-lc", "pnpm --dir packages/database exec prisma db push --skip-generate && pnpm --dir packages/database run db:seed"]
