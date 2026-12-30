@@ -5,6 +5,8 @@
 # ==============================================================================
 
 {
+	# Use Let's Encrypt as the ACME CA (avoids ZeroSSL EAB rate limits).
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
 	email {$ACME_EMAIL}
 }
 
